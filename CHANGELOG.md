@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.1] - 2026-12-11
+
+### Fixed
+
+- Windows native flasher: tolerate `xppen-tools dfu` waiting after the tablet
+  has already switched to `28BD:1227`; poll for the bootloader instead of
+  aborting.
+- Windows native flasher: when the DEVID dump times out, explain the known
+  Windows limitation and offer to continue without the DEVID check. The
+  bootloader still verifies the firmware CRC before `FINALIZE`.
+- Windows setup guide: direct users to `xppen-tools.exe dfu --runtime-pid
+  0907`, then “Already in DFU” / the native flasher.
+
+### Changed
+
+- Native archives are now v0.5.1 (Windows/Linux/macOS/universal).
+- Firmware profiles `p8`, `p9` and `p12` are unchanged.
+
 ## [0.5.0] - 2026-12-11
 
 ### Added

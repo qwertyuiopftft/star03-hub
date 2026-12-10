@@ -944,3 +944,35 @@ download-меню и финальный zip.
   нужен compatibility flag `global_fetch_strictly_public`, иначе Worker
   получает error 1042 при fetch на `*.pages.dev`.
   `tools/deploy_worker.sh` нужен только при изменении кода прокси.
+
+---
+
+## 26. v0.5.1: Windows VM test и DEVID hotfix (2026-12-11)
+
+- Физическую Windows с `/dev/sdc3` загрузили в QEMU/KVM с `-snapshot`
+  (OVMF, q35, USB passthrough планшета), без изменения оригинального диска.
+  Windows загрузилась, auto-login, Chrome на месте.
+- Результаты:
+  - сайт открывается на Windows-Chrome, WebHID видит `28BD:0907`;
+  - WebUSB-запрос из сайта **не переключил** планшет в DFU (в VM; вероятно,
+    так же на реальном Windows);
+  - нативный `xppen-tools.exe dfu --runtime-pid 0907` **переключил**
+    планшет в `28BD:1227`;
+  - после ручного reattach DFU-устройства в QEMU сайт через WebHID
+    прошил `p8`, дождался CRC и планшет вернулся в `28BD:0907`;
+  - нативный `xppen-tools.exe info` и `dfu` на Windows работают;
+    таймаут был в Python-обёртке при чтении DEVID через `dump`.
+- Исправления:
+  - `enter_dfu()` терпит таймаут `xppen-tools dfu` и опрашивает `28BD:1227`;
+  - при таймауте DEVID на Windows флешер предлагает продолжить без проверки
+    (CRC всё равно проверяет bootloader);
+  - сайт в гайде и в подсказке DFU пишет команду
+    `xppen-tools.exe dfu --runtime-pid 0907` и «Уже в загрузчике (DFU)»;
+  - нативные архивы пересобраны как v0.5.1.
+- QEMU-снапшот удалён, физическая Windows не изменялась. В VM DFU-устройство
+  пришлось подключать вручную после re-enumeration; на реальном Windows
+  оно должно появиться само.
+- Пересобран `star03-web-flasher-site.zip` под v0.5.1:
+  `SHA-256 99d5125813328e785165301e61f4591e7dc05c0f25f01818b23bf5fcf419d9e5`.
+- Нативные архивы v0.5.1 и старый hotfix удалены из `site/downloads`;
+  ссылки в меню и модалке переведены на v0.5.1.

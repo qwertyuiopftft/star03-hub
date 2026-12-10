@@ -1,32 +1,23 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "date": "2026-12-11",
   "url": "",
   "repo": "",
   "notes": {
     "en": [
-      "p8 is the new daily driver: 998 Hz, pressure/buttons, RAW.",
-      "p9 pure osu: 1000 Hz, pressure on demand.",
-      "p12 experimental light smoothing: 0.012 mm frame-to-frame.",
-      "New setup guide for Windows/Linux with a copyable udev rule.",
-      "Update banner and changelog with version sync.",
-      "Native v0.5.0 archives now include p8, p9 and p12."
+      "Windows native flasher v0.5.1: fixed the DEVID read timeout.",
+      "Windows: enter DFU with xppen-tools.exe dfu --runtime-pid 0907, then finish in the browser or native flasher.",
+      "Firmware p8, p9 and p12 are unchanged."
     ],
     "ru": [
-      "p8 — новый daily driver: 998 Гц, давление/кнопки, RAW.",
-      "p9 для чистого osu: 1000 Гц, давление on demand.",
-      "p12 — экспериментальное лёгкое сглаживание: 0.012 мм кадр-к-кадру.",
-      "Новый гайд по подключению Windows/Linux с копируемым udev-правилом.",
-      "Баннер обновлений и changelog с синхронизацией версии.",
-      "Нативные архивы v0.5.0 теперь с p8, p9 и p12."
+      "Нативный Windows-флешер v0.5.1: исправлен таймаут чтения DEVID.",
+      "Windows: вход в DFU через xppen-tools.exe dfu --runtime-pid 0907, затем прошивка в браузере или нативным флешером.",
+      "Прошивки p8, p9 и p12 не менялись."
     ],
     "zh": [
-      "p8 成为新的日常驱动：998 Hz，支持压力/按键，无平滑。",
-      "p9 纯 osu：1000 Hz，按需压力。",
-      "p12 实验性轻量平滑：帧间抖动 0.012 mm。",
-      "新增 Windows/Linux 连接指南和可复制的 udev 规则。",
-      "新增更新提示和更新日志，并与版本同步。",
-      "原生 v0.5.0：p8 / p9 / p12。"
+      "Windows 原生刷写器 v0.5.1：修复 DEVID 读取超时。",
+      "Windows：先用 xppen-tools.exe dfu --runtime-pid 0907 进入 DFU，再用浏览器或原生刷写器完成。",
+      "p8、p9、p12 固件未变。"
     ]
   }
 }

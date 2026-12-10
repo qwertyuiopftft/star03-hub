@@ -17,7 +17,7 @@
   const USB_LANG_EN = 0x0409;
   const SUCCESS_HIDE_MS = 8000;
   const SUCCESS_HIDE_PENDING_MS = 15000;
-  const APP_VERSION = "0.5.0";
+  const APP_VERSION = "0.5.1";
   const VERSION_POLL_MS = 5 * 60 * 1000;
 
   const TRANSLATIONS = {
@@ -64,7 +64,7 @@
       "inner.button": "Continue update",
       "runtime.enter": "Enter bootloader",
       "runtime.connect": "Already in DFU",
-      "runtime.hint": "After switching, select 28BD:1227 in the Chrome prompt.",
+      "runtime.hint": "After switching, select 28BD:1227 in Chrome. On Windows, the native xppen-tools.exe dfu --runtime-pid 0907 is more reliable; then click “Already in DFU”.",
       "flash.profileLabel": "Firmware profile",
       "flash.update": "Update firmware",
       "flash.disconnect": "Disconnect",
@@ -111,7 +111,7 @@
       "guide.win1": "Open the hosted page in Chrome or Edge over HTTPS.",
       "guide.win2": "Connect the tablet and close OpenTabletDriver or the XP-Pen driver.",
       "guide.win3": "Click Connect device and allow HID access in the browser prompt.",
-      "guide.win4": "If Windows blocks WebUSB, use the native flasher from the download menu.",
+      "guide.win4": "If Windows blocks WebUSB, run xppen-tools.exe dfu --runtime-pid 0907 from the native archive, then click “Already in DFU”.",
       "guide.linux1": "Open the hosted page in Chrome or Chromium over HTTPS.",
       "guide.linux2": "Run the command below once. It grants your user access to the tablet, Wacom and XP-Pen HID devices.",
       "guide.linux3": "Replug the tablet and reload the page.",
@@ -150,7 +150,7 @@
       "toast.disconnected": "Disconnected.",
       "toast.manifestError": "Firmware manifest failed to load. Open the site over HTTP(S).",
       "toast.insecure": "Limited mode.",
-      "toast.bootloaderRequested": "Bootloader not found. Click Connect bootloader and allow HID access.",
+      "toast.bootloaderRequested": "Bootloader not found. On Windows, run xppen-tools.exe dfu --runtime-pid 0907, then click “Already in DFU”.",
       "toast.updateFailed": "Update failed.",
       "toast.unexpectedPid": "Unexpected product ID: 0x{pid}.",
       "error.couldNotEnterDfu": "Could not enter DFU: {message}",
@@ -206,7 +206,7 @@
       "inner.button": "Продолжить обновление",
       "runtime.enter": "Перейти в загрузчик",
       "runtime.connect": "Уже в загрузчике (DFU)",
-      "runtime.hint": "После перехода выберите устройство 28BD:1227 в окне Chrome.",
+      "runtime.hint": "После перехода выберите 28BD:1227 в окне Chrome. На Windows надёжнее xppen-tools.exe dfu --runtime-pid 0907 из нативного архива, затем «Уже в загрузчике (DFU)».",
       "flash.profileLabel": "Профиль прошивки",
       "flash.update": "Обновить прошивку",
       "flash.disconnect": "Отключить",
@@ -253,7 +253,7 @@
       "guide.win1": "Откройте сайт в Chrome или Edge по HTTPS.",
       "guide.win2": "Подключите планшет и закройте OpenTabletDriver или драйвер XP-Pen.",
       "guide.win3": "Нажмите «Подключить устройство» и разрешите доступ к HID в окне браузера.",
-      "guide.win4": "Если Windows блокирует WebUSB, используйте нативный прошивальщик из меню загрузки.",
+      "guide.win4": "Если Windows блокирует WebUSB, запустите xppen-tools.exe dfu --runtime-pid 0907 из нативного архива и нажмите «Уже в загрузчике (DFU)».",
       "guide.linux1": "Откройте сайт в Chrome или Chromium по HTTPS.",
       "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету, Wacom и XP-Pen HID.",
       "guide.linux3": "Переподключите планшет и обновите страницу.",
@@ -292,7 +292,7 @@
       "toast.disconnected": "Отключено.",
       "toast.manifestError": "Не удалось загрузить манифест прошивки. Откройте сайт по HTTP(S).",
       "toast.insecure": "Ограниченный режим.",
-      "toast.bootloaderRequested": "Загрузчик не найден. Нажмите «Подключить загрузчик» и разрешите доступ к HID.",
+      "toast.bootloaderRequested": "Загрузчик не найден. На Windows запустите xppen-tools.exe dfu --runtime-pid 0907, затем нажмите «Уже в загрузчике (DFU)».",
       "toast.updateFailed": "Ошибка обновления.",
       "toast.unexpectedPid": "Неизвестный ID устройства: 0x{pid}.",
       "error.couldNotEnterDfu": "Не удалось войти в DFU: {message}",
@@ -348,7 +348,7 @@
       "inner.button": "继续更新",
       "runtime.enter": "进入引导模式",
       "runtime.connect": "已在 DFU 模式",
-      "runtime.hint": "切换后，请在 Chrome 弹窗中选择 28BD:1227。",
+      "runtime.hint": "切换后，请在 Chrome 中选择 28BD:1227。Windows 上更可靠的方式：从原生压缩包运行 xppen-tools.exe dfu --runtime-pid 0907，然后点击“已在 DFU 中”。",
       "flash.profileLabel": "固件配置文件",
       "flash.update": "更新固件",
       "flash.disconnect": "断开连接",
@@ -395,7 +395,7 @@
       "guide.win1": "在 Chrome 或 Edge 中通过 HTTPS 打开网站。",
       "guide.win2": "连接平板，并关闭 OpenTabletDriver 或 XP-Pen 驱动。",
       "guide.win3": "点击“连接设备”，并在浏览器提示中允许 HID 访问。",
-      "guide.win4": "如果 Windows 阻止 WebUSB，请使用下载菜单中的原生刷写器。",
+      "guide.win4": "如果 Windows 阻止 WebUSB，请从原生压缩包运行 xppen-tools.exe dfu --runtime-pid 0907，然后点击“已在 DFU 中”。",
       "guide.linux1": "在 Chrome 或 Chromium 中通过 HTTPS 打开网站。",
       "guide.linux2": "执行下面的命令一次。它会为当前用户开放平板、Wacom 和 XP-Pen HID 设备访问权限。",
       "guide.linux3": "重新插拔平板并刷新页面。",
@@ -434,7 +434,7 @@
       "toast.disconnected": "已断开连接。",
       "toast.manifestError": "固件清单加载失败。请通过 HTTP(S) 打开网站。",
       "toast.insecure": "受限模式。",
-      "toast.bootloaderRequested": "未找到引导程序。请点击“连接引导程序”并允许 HID 访问。",
+      "toast.bootloaderRequested": "未找到引导程序。Windows 上请运行 xppen-tools.exe dfu --runtime-pid 0907，然后点击“已在 DFU 中”。",
       "toast.updateFailed": "更新失败。",
       "toast.unexpectedPid": "意外的产品 ID：0x{pid}。",
       "error.couldNotEnterDfu": "无法进入 DFU：{message}",

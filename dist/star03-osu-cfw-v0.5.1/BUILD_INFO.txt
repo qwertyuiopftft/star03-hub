@@ -1,4 +1,4 @@
-Star03 OSU CFW v0.5.0
+Star03 OSU CFW flasher v0.5.1
 =====================
 
 Target:
@@ -26,12 +26,12 @@ Rollback:
   stock SHA256 bf9f719ce3fec30a2fb2917e21a94f55271ddeb4c4db26f16ee6fdad1d122e9e
 
 Flasher:
-  star03_flasher.py v0.5.0
+  star03_flasher.py v0.5.1
   Bundled xppen-tools release: NiceAesth/xppen-tools-builds "tip"
   Linux x64 SHA256:   65326b8a84fb9efbf2cf37bdaf878fcee0193d54a4394e0316f2255226a82899
   Windows x64 SHA256: db6ccaeaae0527aeb9c1e14e9066e3f3bb7e8135f940ba0f0924ad3f3ccba672
   macOS univ SHA256:  0465294871f6122fafe1f3c3f02507961d59b761a6adb22ea9bd203be0d74904
 
 Build source:
-  ~/osu-coach/tools/star03-cfw (v0.5.0)
+  ~/osu-coach/tools/star03-cfw (v0.5.1)
   MEASUREMENTS / NOTES: HANDOFF_RU.md, AUDIT_V05_RU.md, HARDWARE_MAP.md

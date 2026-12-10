@@ -37,11 +37,11 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             </button>
             <div class="download-menu" id="downloadMenu" role="menu" hidden>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.0-windows.zip" download>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download>
                 <span class="download-os">Windows</span>
                 <span class="download-meta" data-i18n="modal.winMeta">ZIP, Python 3.8+</span>
               </a>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.0-linux.tar.gz" download>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.1-linux.tar.gz" download>
                 <span class="download-os">Linux</span>
                 <span class="download-meta" data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</span>
               </a>
@@ -155,7 +155,7 @@
         </div>
         <div class="site-meta">
           <button class="version-btn" id="changelogBtn" type="button" aria-haspopup="dialog">
-            <span class="version-tag" id="versionLabel">v0.5.0</span>
+            <span class="version-tag" id="versionLabel">v0.5.1</span>
             <span data-i18n="changelog.open">What’s new</span>
           </button>
           <a class="site-link" id="repoLink" href="#" target="_blank" rel="noopener" hidden data-i18n="repo.source">Source on GitHub</a>
@@ -190,10 +190,10 @@
       <h2 id="modalTitle" data-i18n="modal.title">Native flasher</h2>
       <p class="modal-sub" data-i18n="modal.sub">For systems where WebUSB cannot switch the tablet to DFU.</p>
       <div class="modal-links">
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.0-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.0-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.0-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.0-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
       </div>
       <div class="modal-note" data-i18n-html="modal.browserNote">
         <strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.
@@ -208,7 +208,7 @@
     <div class="modal changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
       <button class="modal-close" id="changelogClose" type="button" data-i18n-aria-label="modal.close">×</button>
       <h2 id="changelogTitle" data-i18n="changelog.title">What’s new</h2>
-      <p class="changelog-meta"><span id="changelogVersion">v0.5.0</span><span id="changelogDate"></span></p>
+      <p class="changelog-meta"><span id="changelogVersion">v0.5.1</span><span id="changelogDate"></span></p>
       <ul class="changelog-list" id="changelogList"></ul>
       <a class="changelog-link" id="changelogLink" href="#" target="_blank" rel="noopener" hidden data-i18n="changelog.release">Open release</a>
     </div>
@@ -258,6 +258,6 @@ sudo udevadm control --reload-rules</code></pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=43"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>

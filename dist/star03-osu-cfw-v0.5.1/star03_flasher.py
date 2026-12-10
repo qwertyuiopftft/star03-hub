@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Star03 OSU CFW Flasher v0.5.0
+Star03 OSU CFW Flasher v0.5.1
 
 Safe, guided flasher for the XP-Pen Star 03 v2 / UGEE M708 V2 family
 (PIC32MX230F128H, USB 28BD:0907, firmware UG901_BPU1006_V11).
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 APP = "Star03 OSU CFW Flasher"
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 ROOT = Path(__file__).resolve().parent
 FIRMWARE_DIR = ROOT / "firmware"
 BIN_DIR = ROOT / "bin"

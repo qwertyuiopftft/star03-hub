@@ -10,7 +10,7 @@ page are never touched. Every profile is CRC-checked by the device before
 Deep technical notes: [`HANDOFF_RU.md`](HANDOFF_RU.md) and
 [`AUDIT_V05_RU.md`](AUDIT_V05_RU.md) (Russian).
 
-## v0.5.0 profiles
+## Firmware profiles (v0.5.0)
 
 | Key | What | Measured |
 |---|---|---|
@@ -23,7 +23,7 @@ Deep technical notes: [`HANDOFF_RU.md`](HANDOFF_RU.md) and
 Raw HF jitter of 0.03 mm with low latency is not reachable on this analog
 front-end; the trade-off is documented in `AUDIT_V05_RU.md`.
 
-Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>
+Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.1>
 (private repository).
 
 ## Web flasher
@@ -33,7 +33,7 @@ Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>
 - `site/index.html`, `site/app.js`, `site/styles.css`, `site/tokens.css`
 - `site/firmware/*.b64` and `site/firmware/manifest.json`
 - `site/version.json` — release feed for the update banner and changelog
-- `site/downloads/` — native v0.5.0 archives (Windows/Linux/macOS/universal)
+- `site/downloads/` — native v0.5.1 archives (Windows/Linux/macOS/universal)
 - Setup guide with Windows/Linux instructions and a copyable udev rule
 - RU/EN/ZH interface and local fonts; no CDN
 
@@ -46,6 +46,10 @@ python3 -m http.server 8799 --bind 127.0.0.1
 ```
 
 Production must be served over HTTPS.
+
+On Windows, WebUSB may be unable to switch the HID tablet into DFU. Enter DFU
+with the native `bin\windows-x64\xppen-tools.exe dfu --runtime-pid 0907`,
+then click **Already in DFU** in the web flasher (or use `flash.bat`).
 
 ### Hosting
 
@@ -82,7 +86,7 @@ Cloudflare Pages project.
 3. Tag and push the tag:
 
 ```bash
-git tag v0.5.0
+git tag v0.5.1
 git push origin main --tags
 ```
 

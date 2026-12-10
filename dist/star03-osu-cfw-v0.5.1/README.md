@@ -1,4 +1,4 @@
-# Star03 OSU CFW v0.5.0
+# Star03 OSU CFW flasher v0.5.1
 
 Custom firmware for the **XP-Pen Star 03 v2** / **UGEE M708 V2** family
 (PIC32MX230F128H, USB `28BD:0907`, factory firmware `UG901_BPU1006_V11`).
@@ -155,7 +155,7 @@ python3 star03_flasher.py stock      # factory
 
 ## Version
 
-- CFW: **v0.5.0**
-- Flasher: **v0.5.0**
+- CFW firmware: **v0.5.0**
+- Flasher: **v0.5.1**
 - Target: `PIC32MX230F128H` rev A2, DEVID `0x26A02053`
 - Recommended profile: `p8`, CRC `0x00EC`

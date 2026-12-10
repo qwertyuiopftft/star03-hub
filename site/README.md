@@ -98,11 +98,13 @@ python3 -m http.server 8799 --bind 127.0.0.1
 
 ## Deploy
 
+Live site: <https://star03-hub.pages.dev> (Cloudflare Pages).
+
 The folder is completely static. Upload the contents of `site/` to any HTTPS
 static host:
 
-- GitHub Pages (recommended for a quick public URL)
-- Cloudflare Pages
+- Cloudflare Pages (current production; `npx wrangler pages deploy . --project-name star03-hub --branch main`)
+- GitHub Pages
 - Netlify / Vercel
 - Any nginx/Caddy host with a valid TLS certificate
 

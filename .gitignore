@@ -23,5 +23,9 @@ lab/results_*.json
 # Large duplicate binaries (hex files are the source of truth)
 profiles/*.bin
 
+# Cloudflare / Wrangler
+.wrangler/
+site/.wrangler/
+
 # OS
 .DS_Store

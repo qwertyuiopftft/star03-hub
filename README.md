@@ -47,6 +47,27 @@ python3 -m http.server 8799 --bind 127.0.0.1
 
 Production must be served over HTTPS.
 
+### Hosting
+
+Live site: <https://star03-hub.pages.dev> — Cloudflare Pages, direct upload,
+project `star03-hub`, production branch `main`.
+
+Deploy the current `site/`:
+
+```bash
+./tools/deploy_site.sh
+```
+
+The script checks the version gate, stages a clean copy of `site/` and runs
+`wrangler pages deploy`. Manual equivalent:
+
+```bash
+npx wrangler pages deploy site --project-name star03-hub --branch main
+```
+
+`*.pages.dev` is blocked by some ISPs; attach a custom domain to the same
+Cloudflare Pages project if the site is unreachable on your network.
+
 ### Release / update sync
 
 1. Update `site/version.json` (version, date, notes), `site/app.js`
@@ -59,17 +80,18 @@ git tag v0.5.0
 git push origin main --tags
 ```
 
-The Pages workflow template is `tools/github-pages.yml`. It checks that the
-tag, `site/version.json` and `APP_VERSION` agree, then deploys `site/`.
-Copy it to `.github/workflows/pages.yml` after granting the GitHub CLI
-`workflow` scope (`gh auth refresh -s workflow`). Open tabs poll
-`version.json`; when a newer version appears they show the update banner and
-changelog.
+After tagging, deploy the site to Cloudflare Pages with
+`./tools/deploy_site.sh`. Open tabs poll `version.json`; when a newer version
+appears they show the update banner and changelog.
 
-The current private repository is
+The repository also keeps `tools/github-pages.yml` as an alternative GitHub
+Pages workflow. It checks that the tag, `site/version.json` and `APP_VERSION`
+agree, then deploys `site/`.
+
+The private source repository is
 <https://github.com/qwertyuiopftft/star03-hub>. GitHub Pages on a private
-repository requires a plan that supports it; make the repository public or
-host `site/` on any HTTPS static host.
+repository requires a plan that supports it; Cloudflare Pages is the current
+hosting path.
 
 ## Firmware build
 
@@ -94,7 +116,8 @@ Generated profiles go to `profiles/` and `profiles/manifest.json`.
 - `cfw-flash` — flash/bench/rollback CLI
 - `lab/` — hardware probe, capture and pressure-matrix tools
 - `site/` — web flasher and release feed
-- `tools/check_release.py` — version gate for the Pages workflow
+- `tools/check_release.py` — version gate for releases
+- `tools/deploy_site.sh` — Cloudflare Pages deployment
 - `HANDOFF_RU.md`, `AUDIT_V05_RU.md` — engineering notes
 
 ## Safety

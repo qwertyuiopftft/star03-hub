@@ -98,10 +98,12 @@ python3 -m http.server 8799 --bind 127.0.0.1
 
 ## Публикация
 
+Живой сайт: <https://star03-hub.pages.dev> (Cloudflare Pages).
+
 Папка полностью статическая. Загрузите содержимое `site/` на любой HTTPS-хостинг:
 
-- GitHub Pages (проще всего для быстрой публичной ссылки)
-- Cloudflare Pages
+- Cloudflare Pages (текущий продакшен; `npx wrangler pages deploy . --project-name star03-hub --branch main`)
+- GitHub Pages
 - Netlify / Vercel
 - Свой nginx/Caddy с валидным TLS-сертификатом
 

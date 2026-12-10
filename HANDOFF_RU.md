@@ -872,7 +872,7 @@ download-меню и финальный zip.
 - `site/version.json` обновлён: дата `2026-12-11`, добавлен пункт про
   нативные архивы; `CHANGELOG.md` — та же дата.
 - Пересобран `star03-web-flasher-site.zip` (5.2 МБ):
-  `SHA-256 d75cb90eea3c2ce32bc5943a88d7600d93e5476883822a6161d1b7053eec8e01`.
+  `SHA-256 9e8f5205117bb86d624770850007099ff8c3460b718541778e0772cc591e5eae`.
 - `tools/check_release.py v0.5.0` проходит.
 - Тег и GitHub Release созданы:
   <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>
@@ -882,3 +882,34 @@ download-меню и финальный zip.
 **Остаётся:** push workflow с scope `workflow` (шаблон
 `tools/github-pages.yml`), public/Pro для GitHub Pages либо внешний HTTPS
 хостинг. Сам сайт с version feed и changelog готов.
+
+---
+
+## 24. Хостинг на Cloudflare Pages (2026-12-11)
+
+- Сайт задеплоен напрямую из `site/` в Cloudflare Pages:
+  - проект: `star03-hub`, production branch `main`;
+  - production URL: <https://star03-hub.pages.dev/>;
+  - последний deployment: `caa24f59-8dfe-4a30-9b28-2362e9b8fb68`;
+  - загружено 20 файлов (~5.2 МБ): `firmware/*.b64`, `downloads/*`,
+    шрифты, `version.json`; повторный деплой проверен через
+    `tools/deploy_site.sh`.
+- Репозиторий остаётся **private**; ссылки на него и на релиз в
+  `site/version.json` (`repo`, `url`) намеренно пустые.
+- Добавлен `tools/deploy_site.sh`: проверяет версию, собирает чистый staging
+  без `.hallmark`, `.wrangler`, README и делает `wrangler pages deploy`.
+- Cloudflare-аккаунт `akmoy44@gmail.com`, account id
+  `dacf904f0af1f58ee320df694881bedd`; wrangler авторизован через OAuth.
+  Креды не коммитятся.
+- Cloudflare agent setup: глобально установлены skills в
+  `~/.agents/skills/` (k2, workers, wrangler и др.); MCP-сервер `cloudflare`
+  добавлен в `~/.config/opencode/opencode.json`, статус `pending` — нужно
+  выполнить `/mcps` в OpenCode и войти в Cloudflare. `cf` CLI не ставился.
+- **Важно:** в сети Beltelecom `*.pages.dev` блокируется: локальный DNS
+  отдаёт `82.209.230.73`, HTTP отвечает 302 на `rd.beltelecom.by`, HTTPS
+  рвёт TLS handshake. Внешняя проверка check-host.net: `200` из Бразилии,
+  Украины и США; `version.json`, `firmware/manifest.json` и ZIP-архив
+  отдаются. Для Беларуси/России нужен кастомный домен на этом же
+  Pages-проекте.
+- Проверка локально: `node --check site/app.js`, `sloplint` чистый,
+  `tools/check_release.py v0.5.0` проходит.

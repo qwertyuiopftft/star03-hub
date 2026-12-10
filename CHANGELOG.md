@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.0] - 2026-12-10
+## [0.5.0] - 2026-12-11
 
 ### Added
 
@@ -13,7 +13,8 @@
   copyable udev rule for Star03, Wacom and XP-Pen HID devices.
 - Update banner and changelog modal. `site/version.json` is the release feed;
   the site polls it and shows a notice when a newer version is deployed.
-- GitHub Pages workflow: tagged releases are deployed from `site/`.
+- GitHub Pages workflow template and version gate; tagged releases deploy `site/`.
+- Native v0.5.0 archives (Windows/Linux/macOS/universal) with p8, p9 and p12.
 
 ### Changed
 

@@ -851,3 +851,31 @@ download-меню и финальный zip.
 
 **Не сделано:** нативные архивы v0.5, download-меню на v0.5,
 `star03-web-flasher-site.zip` и финальный релизный тег.
+
+---
+
+## 23. v0.5.0: нативные архивы и release packaging (2026-12-11)
+
+- `dist/star03-osu-cfw-v0.5.0/` — нативный Python-флешер v0.5.0:
+  профили `p8` (recommended), `p9`, `p12`, `v10`, `stock`;
+  `star03_flasher.py list` проверен, все SHA256 профилей сходятся.
+- Старый `dist/star03-osu-cfw-v0.4.0/` удалён из рабочего дерева (остался в
+  истории Git); старые v0.4.0-архивы убраны из `site/downloads/`.
+- Собраны архивы:
+  - `site/downloads/star03-osu-cfw-v0.5.0-windows.zip`
+  - `site/downloads/star03-osu-cfw-v0.5.0-linux.tar.gz`
+  - `site/downloads/star03-osu-cfw-v0.5.0-macos.tar.gz`
+  - `site/downloads/star03-osu-cfw-v0.5.0-universal.zip`
+- Download-меню и модалка «Нативный прошивальщик» переведены на v0.5.0,
+  все ссылки проверены `HTTP 200`; macOS в верхнем меню всё ещё disabled
+  «скоро», но macOS-архив доступен в нативном списке.
+- `site/version.json` обновлён: дата `2026-12-11`, добавлен пункт про
+  нативные архивы; `CHANGELOG.md` — та же дата.
+- Пересобран `star03-web-flasher-site.zip` (5.2 МБ):
+  `SHA-256 d75cb90eea3c2ce32bc5943a88d7600d93e5476883822a6161d1b7053eec8e01`.
+- `tools/check_release.py v0.5.0` проходит.
+- Тег/релиз `v0.5.0` — после финального коммита.
+
+**Остаётся:** push workflow с scope `workflow` (шаблон
+`tools/github-pages.yml`), public/Pro для GitHub Pages либо внешний HTTPS
+хостинг. Сам сайт с version feed и changelog готов.

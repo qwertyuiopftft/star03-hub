@@ -21,7 +21,7 @@ They assume:
 - `DisablePressure = true`, `DisableTilt = true`
 
 This is the "smooth but heavier" profile. It removes most hand tremor/chatter
-at the cost of some latency. Recommended with `p1` (RAW firmware).
+at the cost of some latency. Recommended with `p8` (RAW firmware) when a little smoothing is wanted.
 
 ## `otd_settings_rf8_inner8_outer15.json`
 
@@ -35,14 +35,15 @@ at the cost of some latency. Recommended with `p1` (RAW firmware).
 - `DisablePressure = true`, `DisableTilt = true`
 
 This is the lighter profile from the earlier v0.3.2 tuning. It has less lag
-than Antichatter, but the `pos1` firmware can still show small steps.
+than Antichatter, but the `p8` RAW firmware can still show small steps.
 
-## `p5` smooth firmware
+## `p12` light EMA firmware
 
-If you flash `p5` (avg + built-in RadialHyper), use **OTD RAW**:
+If you flash `p12` (EMA alpha=32), use **OTD RAW**:
 
 - Disable RadialFollow
 - Disable Antichatter
 - Disable TemporalResampler / Reconstructor
 
-The firmware already applies its own filter.
+The firmware already applies its own filter. Do not stack another smoothing
+stage on top of it.

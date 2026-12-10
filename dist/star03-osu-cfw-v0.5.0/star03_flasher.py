@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Star03 OSU CFW Flasher v0.4.0
+Star03 OSU CFW Flasher v0.5.0
 
 Safe, guided flasher for the XP-Pen Star 03 v2 / UGEE M708 V2 family
 (PIC32MX230F128H, USB 28BD:0907, firmware UG901_BPU1006_V11).
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 APP = "Star03 OSU CFW Flasher"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 ROOT = Path(__file__).resolve().parent
 FIRMWARE_DIR = ROOT / "firmware"
 BIN_DIR = ROOT / "bin"
@@ -404,11 +404,11 @@ def list_profiles() -> None:
     print(f"  {'KEY':<7} {'CRC':<8} DESCRIPTION")
     print("  " + "-" * 78)
     for p in manifest["profiles"]:
-        rec = "  <-- recommended" if p["key"] == "p1" else ""
+        rec = "  <-- recommended" if p["key"] == "p8" else ""
         print(f"  {p['key']:<7} {str(p.get('crc') or '-'):<8} {p['title']}{rec}")
     print()
-    print("Recommended for most users: p1 (995 Hz RAW).")
-    print("p5 is an experimental smooth build (avg interpolation + built-in filter).")
+    print("Recommended for most users: p8 (998 Hz RAW + pressure).")
+    print("p9 is Pure-OSU with on-demand pressure; p12 is experimental light EMA.")
     print("v10 / stock are rollback images.")
 
 
@@ -609,12 +609,13 @@ def menu() -> int:
         print(f"  {APP} v{VERSION}")
         print("=" * 72)
         print("  1) Check tablet / hardware revision (read-only)")
-        print("  2) Flash recommended p1 (995 Hz RAW)")
-        print("  3) Flash p5 (experimental smooth: avg + built-in filter)")
-        print("  4) Rollback to v10 (380 Hz, safe)")
-        print("  5) Restore factory stock")
-        print("  6) Backup current stock firmware (slow, ~20-40 min)")
-        print("  7) List firmware profiles")
+        print("  2) Flash recommended p8 (998 Hz RAW + pressure)")
+        print("  3) Flash p9 (1000 Hz Pure-OSU, pressure on demand)")
+        print("  4) Flash p12 (light EMA, experimental)")
+        print("  5) Rollback to v10 (380 Hz, safe)")
+        print("  6) Restore factory stock")
+        print("  7) Backup current stock firmware (slow, ~20-40 min)")
+        print("  8) List firmware profiles")
         print("  0) Exit")
         print()
         try:
@@ -627,25 +628,29 @@ def menu() -> int:
                 check_device()
                 pause()
             elif choice == "2":
-                rc = flash_profile("p1")
+                rc = flash_profile("p8")
                 if rc == 0:
                     pause()
             elif choice == "3":
-                rc = flash_profile("p5")
+                rc = flash_profile("p9")
                 if rc == 0:
                     pause()
             elif choice == "4":
-                rc = rollback("v10", yes=False)
+                rc = flash_profile("p12")
                 if rc == 0:
                     pause()
             elif choice == "5":
-                rc = rollback("stock", yes=False)
+                rc = rollback("v10", yes=False)
                 if rc == 0:
                     pause()
             elif choice == "6":
+                rc = rollback("stock", yes=False)
+                if rc == 0:
+                    pause()
+            elif choice == "7":
                 backup_stock()
                 pause()
-            elif choice == "7":
+            elif choice == "8":
                 list_profiles()
                 pause()
             elif choice in ("0", "q", "quit", "exit"):
@@ -681,8 +686,8 @@ def main(argv=None) -> int:
     sub.add_parser("list", help="List firmware profiles")
     sub.add_parser("check", help="Detect tablet and check MCU revision (read-only)")
 
-    p_flash = sub.add_parser("flash", help="Flash a profile: p1, p5, v10, stock")
-    p_flash.add_argument("profile", choices=["p1", "p5", "v10", "stock"])
+    p_flash = sub.add_parser("flash", help="Flash a profile: p8, p9, p12, v10, stock")
+    p_flash.add_argument("profile", choices=["p8", "p9", "p12", "v10", "stock"])
     p_flash.add_argument("--yes", action="store_true", help="Skip the 'pen is away' confirmation")
     p_flash.add_argument("--force", action="store_true", help="Allow an unsupported DEVID / firmware string")
     p_flash.add_argument("--dry-run", action="store_true", help="Check compatibility only; do not write")

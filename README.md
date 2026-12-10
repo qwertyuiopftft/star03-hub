@@ -30,6 +30,7 @@ front-end; the trade-off is documented in `AUDIT_V05_RU.md`.
 - `site/index.html`, `site/app.js`, `site/styles.css`, `site/tokens.css`
 - `site/firmware/*.b64` and `site/firmware/manifest.json`
 - `site/version.json` — release feed for the update banner and changelog
+- `site/downloads/` — native v0.5.0 archives (Windows/Linux/macOS/universal)
 - Setup guide with Windows/Linux instructions and a copyable udev rule
 - RU/EN/ZH interface and local fonts; no CDN
 

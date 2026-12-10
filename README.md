@@ -23,6 +23,9 @@ Deep technical notes: [`HANDOFF_RU.md`](HANDOFF_RU.md) and
 Raw HF jitter of 0.03 mm with low latency is not reachable on this analog
 front-end; the trade-off is documented in `AUDIT_V05_RU.md`.
 
+Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>
+(private repository).
+
 ## Web flasher
 
 `site/` is a fully static Chrome/Edge WebHID/WebUSB flasher.

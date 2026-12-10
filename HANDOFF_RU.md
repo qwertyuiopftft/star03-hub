@@ -849,8 +849,8 @@ download-меню и финальный zip.
 - Проверки: update banner (искусственно `0.5.1`), changelog RU/EN/ZH,
   donation hidden, guide/copy, mobile 390 px, `sloplint` clean.
 
-**Не сделано:** нативные архивы v0.5, download-меню на v0.5,
-`star03-web-flasher-site.zip` и финальный релизный тег.
+**Сделано в разделе 23:** нативные архивы v0.5, download-меню на v0.5,
+`star03-web-flasher-site.zip`, тег и GitHub Release `v0.5.0`.
 
 ---
 
@@ -874,7 +874,10 @@ download-меню и финальный zip.
 - Пересобран `star03-web-flasher-site.zip` (5.2 МБ):
   `SHA-256 d75cb90eea3c2ce32bc5943a88d7600d93e5476883822a6161d1b7053eec8e01`.
 - `tools/check_release.py v0.5.0` проходит.
-- Тег/релиз `v0.5.0` — после финального коммита.
+- Тег и GitHub Release созданы:
+  <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>
+  (private). Ассеты: site zip + четыре нативных архива.
+- Локальный и релизный `star03-web-flasher-site.zip` совпадают по SHA-256.
 
 **Остаётся:** push workflow с scope `workflow` (шаблон
 `tools/github-pages.yml`), public/Pro для GitHub Pages либо внешний HTTPS

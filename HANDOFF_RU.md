@@ -976,3 +976,9 @@ download-меню и финальный zip.
   `SHA-256 99d5125813328e785165301e61f4591e7dc05c0f25f01818b23bf5fcf419d9e5`.
 - Нативные архивы v0.5.1 и старый hotfix удалены из `site/downloads`;
   ссылки в меню и модалке переведены на v0.5.1.
+- GitHub Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.1>
+  (private). Ассеты: site zip + четыре нативных архива v0.5.1.
+- `tools/check_release.py v0.5.1` проходит; локальный и релизный
+  `star03-web-flasher-site.zip` совпадают по SHA-256.
+- Проверка живого зеркала: v0.5.1, WebHID/WebUSB доступны, changelog 3 пункта,
+  mobile 390 px без overflow, `sloplint` clean.

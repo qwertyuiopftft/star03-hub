@@ -49,24 +49,28 @@ Production must be served over HTTPS.
 
 ### Hosting
 
-Live site: <https://star03-hub.pages.dev> — Cloudflare Pages, direct upload,
-project `star03-hub`, production branch `main`.
+Live site: <https://star03-hub.pages.dev> — Cloudflare Pages, connected to
+GitHub `qwertyuiopftft/star03-hub`, production branch `main`.
 
-Deploy the current `site/`:
+Every push to `main` triggers an automatic build:
+
+- build command: `bash tools/build_site.sh`
+- build output: `site-dist`
+
+`tools/build_site.sh` copies `site/` into a clean output tree and drops
+`.hallmark`, `.wrangler`, README and `serve.sh`. `site-dist/` is generated and
+ignored by Git.
+
+Manual direct upload is still available for local testing:
 
 ```bash
 ./tools/deploy_site.sh
 ```
 
-The script checks the version gate, stages a clean copy of `site/` and runs
-`wrangler pages deploy`. Manual equivalent:
-
-```bash
-npx wrangler pages deploy site --project-name star03-hub --branch main
-```
-
-`*.pages.dev` is blocked by some ISPs; attach a custom domain to the same
-Cloudflare Pages project if the site is unreachable on your network.
+`*.pages.dev` is blocked by some ISPs. A free Workers mirror is available at
+<https://star03-hub.akmoy44.workers.dev>; update it with
+`./tools/deploy_worker.sh`. For a permanent solution, attach a custom domain
+to the same Cloudflare Pages project.
 
 ### Release / update sync
 
@@ -117,7 +121,9 @@ Generated profiles go to `profiles/` and `profiles/manifest.json`.
 - `lab/` — hardware probe, capture and pressure-matrix tools
 - `site/` — web flasher and release feed
 - `tools/check_release.py` — version gate for releases
-- `tools/deploy_site.sh` — Cloudflare Pages deployment
+- `tools/build_site.sh` — clean static build for Pages Git deploys
+- `tools/deploy_site.sh` — manual Cloudflare Pages deployment
+- `tools/deploy_worker.sh` — free Workers.dev mirror deployment
 - `HANDOFF_RU.md`, `AUDIT_V05_RU.md` — engineering notes
 
 ## Safety

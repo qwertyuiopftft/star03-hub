@@ -913,3 +913,30 @@ download-меню и финальный zip.
   Pages-проекте.
 - Проверка локально: `node --check site/app.js`, `sloplint` чистый,
   `tools/check_release.py v0.5.0` проходит.
+
+---
+
+## 25. Автодеплой Git → Cloudflare Pages (2026-12-11)
+
+- Cloudflare Pages `star03-hub` подключён к GitHub
+  `qwertyuiopftft/star03-hub` через GitHub App. Доступ приложения ограничен
+  только этим репозиторием.
+- Настройки сборки:
+  - production branch: `main`;
+  - build command: `bash tools/build_site.sh`;
+  - build output: `site-dist`;
+  - automatic deployments: enabled.
+- Первый автозапуск на коммите `37abea6` завершился **Failure**: в репозитории
+  ещё не было `tools/build_site.sh`.
+- После коммита `64e8a07` (`Add clean static site build for Pages Git
+  deploys`) автодеплой прошёл:
+  - deployment `5d2d4c18-acc7-4c47-a42e-4c2c973c83f9`;
+  - source `64e8a07`, status `success`, 15 s, 20 assets;
+  - production URL `https://star03-hub.pages.dev/` обновлён.
+- Build log: clone → `bash tools/build_site.sh` → `site-dist` → upload 20/20 →
+  success.
+- Проверка снаружи: `star03-hub.pages.dev/version.json` и deployment URL
+  отдают `200`, `Content-Type: application/json`, одинаковый ETag.
+- `tools/deploy_site.sh` остаётся для ручного direct upload.
+  `tools/deploy_worker.sh` обновляет бесплатное зеркало
+  `https://star03-hub.akmoy44.workers.dev/` (зеркало пока не в Git CI).

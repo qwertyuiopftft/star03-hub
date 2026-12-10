@@ -938,5 +938,9 @@ download-меню и финальный zip.
 - Проверка снаружи: `star03-hub.pages.dev/version.json` и deployment URL
   отдают `200`, `Content-Type: application/json`, одинаковый ETag.
 - `tools/deploy_site.sh` остаётся для ручного direct upload.
-  `tools/deploy_worker.sh` обновляет бесплатное зеркало
-  `https://star03-hub.akmoy44.workers.dev/` (зеркало пока не в Git CI).
+- Бесплатное зеркало `https://star03-hub.akmoy44.workers.dev/` — это
+  Worker-прокси (`worker/proxy.js`) на текущий Pages production. Оно
+  обновляется автоматически после каждого Pages-деплоя. Для работы прокси
+  нужен compatibility flag `global_fetch_strictly_public`, иначе Worker
+  получает error 1042 при fetch на `*.pages.dev`.
+  `tools/deploy_worker.sh` нужен только при изменении кода прокси.

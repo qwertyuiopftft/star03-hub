@@ -68,9 +68,11 @@ Manual direct upload is still available for local testing:
 ```
 
 `*.pages.dev` is blocked by some ISPs. A free Workers mirror is available at
-<https://star03-hub.akmoy44.workers.dev>; update it with
-`./tools/deploy_worker.sh`. For a permanent solution, attach a custom domain
-to the same Cloudflare Pages project.
+<https://star03-hub.akmoy44.workers.dev>. It proxies the current Pages
+production deployment, so it follows every Pages deploy automatically.
+`./tools/deploy_worker.sh` redeploys the proxy only when `worker/proxy.js`
+changes. For a permanent solution, attach a custom domain to the same
+Cloudflare Pages project.
 
 ### Release / update sync
 
@@ -123,7 +125,8 @@ Generated profiles go to `profiles/` and `profiles/manifest.json`.
 - `tools/check_release.py` — version gate for releases
 - `tools/build_site.sh` — clean static build for Pages Git deploys
 - `tools/deploy_site.sh` — manual Cloudflare Pages deployment
-- `tools/deploy_worker.sh` — free Workers.dev mirror deployment
+- `tools/deploy_worker.sh` — deploy the Workers.dev mirror proxy
+- `worker/proxy.js`, `worker/wrangler.jsonc` — mirror proxy configuration
 - `HANDOFF_RU.md`, `AUDIT_V05_RU.md` — engineering notes
 
 ## Safety

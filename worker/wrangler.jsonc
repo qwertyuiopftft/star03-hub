@@ -1,0 +1,6 @@
+{
+  "name": "star03-hub",
+  "main": "proxy.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["global_fetch_strictly_public"]
+}

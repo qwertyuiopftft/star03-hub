@@ -1,0 +1,20 @@
+Star03 OSU CFW v0.5.0 — Windows DEVID hotfix test build
+=======================================================
+
+This build fixes the Windows-only timeout while reading the PIC32 DEVID
+through the slow bootloader dump.
+
+What changed:
+- `xppen-tools dfu` may time out after the tablet already entered DFU;
+  the flasher now polls for 28BD:1227 instead of aborting.
+- If the DEVID dump still times out on Windows, the flasher explains the
+  issue and asks whether to continue. The bootloader still verifies the
+  firmware CRC before FINALIZE.
+
+How to test:
+1. Run flash.bat and choose 2 (p8).
+2. If asked "Continue without the DEVID check?", answer y.
+3. Do not unplug the tablet while the progress bar is moving.
+
+This is a test build; the official archives will be rebuilt after Windows
+confirmation.

@@ -205,6 +205,32 @@ def run_stream(args, timeout=120, input_text=None, echo=True, stop_condition=Non
     return "".join(lines), proc.returncode, stopped_early
 
 
+def enter_dfu(timeout=30, wait=15, message="Entering DFU bootloader..."):
+    """Send the DFU magic request; tolerate xppen-tools waiting on re-enumeration."""
+    info(message)
+    try:
+        r = run_tool(["dfu", "--runtime-pid", RUNTIME_PID], timeout=timeout)
+        out = combined_output(r).strip()
+        if out:
+            print(out)
+    except subprocess.TimeoutExpired:
+        warn("dfu command timed out; checking whether the bootloader appeared...")
+    return wait_for_state("dfu", wait)
+
+
+def confirm_skip_devid() -> bool:
+    """Windows xppen-tools can stall on the slow dump-based DEVID read."""
+    warn("Windows xppen-tools can time out while reading DEVID through the slow bootloader dump.")
+    warn("Runtime firmware and USB IDs already match the Star 03 v2.")
+    if not sys.stdin.isatty():
+        return False
+    try:
+        answer = input("Continue without the DEVID check? The bootloader will still verify the firmware CRC. [y/N] ")
+    except KeyboardInterrupt:
+        return False
+    return answer.strip().lower() in ("y", "yes")
+
+
 # --------------------------------------------------------------------------
 # device detection / read-only info
 # --------------------------------------------------------------------------
@@ -262,11 +288,7 @@ def read_devid() -> int | None:
     if state == "absent":
         raise RuntimeError("Tablet is not connected (28BD:0907 / 28BD:1227 not found).")
     if state == "runtime":
-        info("Entering DFU bootloader (read-only revision check)...")
-        r = run_tool(["dfu", "--runtime-pid", RUNTIME_PID], timeout=30)
-        if not combined_output(r).strip():
-            warn("dfu produced no output")
-        if not wait_for_state("dfu", 12):
+        if not enter_dfu(timeout=30, wait=15, message="Entering DFU bootloader (read-only revision check)..."):
             raise RuntimeError("Tablet did not enter DFU mode.")
 
     devid = None
@@ -341,7 +363,11 @@ def check_device(force: bool = False, want_devid: bool = True) -> dict:
             devid = read_devid()
         except Exception as exc:
             warn(f"Could not read DEVID: {exc}")
-            if not force:
+            if force:
+                warn("Continuing without the DEVID check because --force was used.")
+            elif platform.system() == "Windows" and confirm_skip_devid():
+                warn("Continuing without the DEVID check; the bootloader will still verify the firmware CRC.")
+            else:
                 raise RuntimeError("Revision check failed. Re-run with --force only at your own risk.")
         if devid is not None:
             ok(f"PIC32 DEVID: 0x{devid:08X}")
@@ -504,9 +530,7 @@ def flash_profile(key: str, yes: bool = False, force: bool = False, dry_run: boo
     state, _ = device_state()
     try:
         if state == "runtime":
-            info("Entering DFU bootloader...")
-            run_tool(["dfu", "--runtime-pid", RUNTIME_PID], timeout=30)
-            if not wait_for_state("dfu", 15):
+            if not enter_dfu():
                 raise RuntimeError("Tablet did not enter DFU mode.")
         elif state != "dfu":
             raise RuntimeError("Tablet disappeared before flashing.")
@@ -557,9 +581,7 @@ def backup_stock() -> int:
     otd_was_running = otd_stop_linux()
     try:
         if state == "runtime":
-            info("Entering DFU bootloader...")
-            run_tool(["dfu", "--runtime-pid", RUNTIME_PID], timeout=30)
-            if not wait_for_state("dfu", 15):
+            if not enter_dfu():
                 raise RuntimeError("Tablet did not enter DFU mode.")
         stamp = time.strftime("%Y%m%d_%H%M%S")
         outdir = BACKUP_DIR / f"stock_{stamp}"

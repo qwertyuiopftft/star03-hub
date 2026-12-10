@@ -872,7 +872,7 @@ download-меню и финальный zip.
 - `site/version.json` обновлён: дата `2026-12-11`, добавлен пункт про
   нативные архивы; `CHANGELOG.md` — та же дата.
 - Пересобран `star03-web-flasher-site.zip` (5.2 МБ):
-  `SHA-256 9e8f5205117bb86d624770850007099ff8c3460b718541778e0772cc591e5eae`.
+  `SHA-256 4cc2b354663ba6deb7b2cc3dcacca92dee0d489142466679f421b993bc017480`.
 - `tools/check_release.py v0.5.0` проходит.
 - Тег и GitHub Release созданы:
   <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.0>

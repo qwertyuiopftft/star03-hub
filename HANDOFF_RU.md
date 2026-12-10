@@ -820,3 +820,34 @@ CJK-сабсет пересобран в `star03-cjk-v6.woff` (248 глифов)
 **Релиз ещё не собран:** `star03-web-flasher-site.zip` не пересобран,
 нативные архивы всё ещё v0.4.0 с p1/p5. Следующий шаг — native v0.5,
 download-меню и финальный zip.
+
+---
+
+## 22. Git-репозиторий, version feed и update banner (2026-12-11)
+
+- Донат-блок в футере скрыт (`hidden`), ссылки добавим позже; разметка и
+  обработчики сохранены.
+- В футере теперь `v0.5.0` + «Что нового». Модалка changelog берёт заметки из
+  `site/version.json` (RU/EN/ZH), показывает версию и дату.
+- `site/app.js` содержит `APP_VERSION = "0.5.0"`; при загрузке и раз в 5 минут
+  сайт тянет `version.json` с cache-bust. Если версия новее — под топбаром
+  появляется полоса обновления с mint-точкой, кнопкой «Что нового» и
+  закрытием на сессию.
+- `site/version.json`: `version`, `date`, `url`, `repo`, локализованные `notes`.
+  Сейчас `url`/`repo` пустые — ссылка на релиз/репозиторий скрыта.
+- Git-репозиторий создан: **private**
+  <https://github.com/qwertyuiopftft/star03-hub>, ветка `main`, коммит
+  `a08dde7 Star03 HUB v0.5.0`.
+- Push файла `.github/workflows/pages.yml` GitHub отклонил: у OAuth-токена
+  `gh` нет scope `workflow`. Шаблон workflow лежит в `tools/github-pages.yml`;
+  после `gh auth refresh -s workflow` его нужно скопировать в
+  `.github/workflows/pages.yml` и запушить. Repo private: для GitHub Pages
+  нужен подходящий план или public/external HTTPS hosting.
+- `tools/check_release.py` сверяет тег, `site/version.json` и `APP_VERSION`.
+- Версии сайта: `app.js?v=43`, `styles.css?v=29`, `tokens.css?v=5`,
+  CJK v7 (267 глифов).
+- Проверки: update banner (искусственно `0.5.1`), changelog RU/EN/ZH,
+  donation hidden, guide/copy, mobile 390 px, `sloplint` clean.
+
+**Не сделано:** нативные архивы v0.5, download-меню на v0.5,
+`star03-web-flasher-site.zip` и финальный релизный тег.

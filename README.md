@@ -55,10 +55,17 @@ git tag v0.5.0
 git push origin main --tags
 ```
 
-The `Deploy Star03 HUB` GitHub Actions workflow checks that the tag,
-`site/version.json` and `APP_VERSION` agree, then deploys `site/` to GitHub
-Pages. Open tabs poll `version.json`; when a newer version appears they show
-the update banner and changelog.
+The Pages workflow template is `tools/github-pages.yml`. It checks that the
+tag, `site/version.json` and `APP_VERSION` agree, then deploys `site/`.
+Copy it to `.github/workflows/pages.yml` after granting the GitHub CLI
+`workflow` scope (`gh auth refresh -s workflow`). Open tabs poll
+`version.json`; when a newer version appears they show the update banner and
+changelog.
+
+The current private repository is
+<https://github.com/qwertyuiopftft/star03-hub>. GitHub Pages on a private
+repository requires a plan that supports it; make the repository public or
+host `site/` on any HTTPS static host.
 
 ## Firmware build
 

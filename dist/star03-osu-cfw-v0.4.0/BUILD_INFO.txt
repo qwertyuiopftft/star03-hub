@@ -1,0 +1,33 @@
+Star03 OSU CFW v0.4.0
+=====================
+
+Target:
+  MCU:             PIC32MX230F128H rev A2
+  DEVID:           0x26A02053
+  USB runtime:     28BD:0907
+  USB DFU:         28BD:1227
+  Factory firmware: UG901_BPU1006_V11
+  Active area:     50794 x 30474 (54.0 x 30.375 mm)
+
+Recommended profile:
+  p1  CRC 0x802D  SHA256 a1e7bcc577a8d8b845d028fd6ed0bd24e2666b7d339c6d65537da6eb23233e62
+     995.3 Hz measured on active spinner (4978 packets / 5.00 s)
+
+Experimental smooth profile:
+  p5  CRC 0xE4B6  SHA256 e5369b37a643f5e68c18a2891ee7e2e31b426cfe7b8d52628a29adecc7682952
+      avg interpolation + built-in RadialHyper; use OTD RAW
+
+Rollback:
+  v10   SHA256 03fd4a9d9394c6e2f6a87d707ffe684fa7a7f07f6254459bb16c9782208adcd6
+  stock SHA256 bf9f719ce3fec30a2fb2917e21a94f55271ddeb4c4db26f16ee6fdad1d122e9e
+
+Flasher:
+  star03_flasher.py v0.4.0
+  Bundled xppen-tools release: NiceAesth/xppen-tools-builds "tip"
+  Linux x64 SHA256:   65326b8a84fb9efbf2cf37bdaf878fcee0193d54a4394e0316f2255226a82899
+  Windows x64 SHA256: db6ccaeaae0527aeb9c1e14e9066e3f3bb7e8135f940ba0f0924ad3f3ccba672
+  macOS univ SHA256:  0465294871f6122fafe1f3c3f02507961d59b761a6adb22ea9bd203be0d74904
+
+Build source:
+  ~/osu-coach/tools/star03-cfw (v0.4.0)
+  MEASUREMENTS / NOTES: HANDOFF_RU.md, HARDWARE_MAP.md

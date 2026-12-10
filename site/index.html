@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Star03 HUB: Web Flasher</title>
+  <meta name="description" content="WebHID firmware flasher for the XP-Pen Star 03 v2 / UGEE M708 V2. ~1000 Hz, 998.2 Hz measured with pressure, CRC verified." />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Cpath d='M20 42c8-2 12-8 14-18 6 10 6 18 0 24-6 6-14 2-14-6Z' fill='%23e4e4e7'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=29" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#" aria-label="Star03 HUB">
+          <span class="brand-name">Star03</span>
+          <span class="brand-suffix">HUB</span>
+        </a>
+        <div class="top-actions">
+          <button class="icon-btn" id="guideBtn" type="button" aria-haspopup="dialog" data-i18n-aria-label="guide.button" data-i18n-title="guide.button" aria-label="Setup guide" title="Setup guide">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/><path d="M8 7h8M8 11h6"/></svg>
+          </button>
+          <div class="lang-wrap">
+            <button class="icon-btn lang-btn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Language">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
+              <span class="lang-code" id="langCode">Eng</span>
+            </button>
+            <div class="lang-menu" id="langMenu" role="menu" hidden>
+              <button class="lang-option" type="button" role="menuitemradio" data-lang="ru"><span>Русский</span><span class="lang-check">✓</span></button>
+              <button class="lang-option" type="button" role="menuitemradio" data-lang="en"><span>English</span><span class="lang-check">✓</span></button>
+              <button class="lang-option" type="button" role="menuitemradio" data-lang="zh"><span>中文</span><span class="lang-check">✓</span></button>
+            </div>
+          </div>
+          <div class="download-wrap">
+            <button class="icon-btn" id="downloadBtn" type="button" aria-haspopup="menu" aria-controls="downloadMenu" aria-expanded="false" data-i18n-aria-label="top.download" data-i18n-title="top.download" aria-label="Download for platform" title="Download for platform">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+            </button>
+            <div class="download-menu" id="downloadMenu" role="menu" hidden>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.4.0-windows.zip" download>
+                <span class="download-os">Windows</span>
+                <span class="download-meta" data-i18n="modal.winMeta">ZIP, Python 3.8+</span>
+              </a>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.4.0-linux.tar.gz" download>
+                <span class="download-os">Linux</span>
+                <span class="download-meta" data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</span>
+              </a>
+              <button class="download-option is-disabled" type="button" role="menuitem" aria-disabled="true" disabled>
+                <span class="download-os">macOS</span>
+                <span class="download-soon" data-i18n="download.soon">coming soon</span>
+              </button>
+              <div class="download-divider" role="separator"></div>
+              <button class="download-option" id="nativeBtn" type="button" role="menuitem">
+                <span class="download-os" data-i18n="download.native">Native flasher</span>
+                <span class="download-meta" data-i18n="download.nativeMeta">all builds</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="update-banner" id="updateBanner" role="status" hidden>
+      <div class="container update-inner">
+        <span class="update-text"><strong id="updateVersion">v0.5.1</strong> <span data-i18n="update.available">is available</span></span>
+        <button class="update-action" id="updateDetails" type="button" data-i18n="update.whatsNew">What’s new</button>
+        <button class="update-close" id="updateClose" type="button" data-i18n-aria-label="update.close" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+
+    <main class="container app-main" id="deviceCard" data-mode="empty">
+      <section class="app-header">
+        <div class="app-heading">
+          <h1 id="cardTitle" data-i18n="empty.title">Tablet not connected</h1>
+          <p id="cardText" data-i18n="empty.body">XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.</p>
+        </div>
+        <div class="app-header-actions">
+          <button class="btn btn-primary connect-btn" id="connectBtn" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7V3m6 4V3M8 7h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V7Zm4 11v3"/></svg>
+            Connect device
+          </button>
+        </div>
+      </section>
+
+      <div class="success-banner" id="successBanner" role="status" aria-live="polite" hidden>
+        <svg class="success-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+        <div class="success-copy">
+          <strong class="success-title" id="successTitle">Firmware flashed</strong>
+          <span class="success-text" id="successText"></span>
+        </div>
+        <button class="success-close" id="successClose" type="button" data-i18n-aria-label="success.close" aria-label="Dismiss notification">×</button>
+      </div>
+
+      <div class="panel-stack">
+        <section class="panel" aria-labelledby="devicePanelTitle">
+          <header class="panel-head">
+            <h2 id="devicePanelTitle" data-i18n="info.device">Device</h2>
+            <strong class="panel-value" id="infoName">n/a</strong>
+          </header>
+          <div class="panel-body">
+            <div class="device-info" id="deviceInfo">
+              <div class="info-row"><span data-i18n="info.usb">USB</span><strong id="infoUsb">n/a</strong></div>
+              <div class="info-row"><span data-i18n="info.mode">Firmware</span><strong id="infoMode">n/a</strong></div>
+              <div class="info-row"><span data-i18n="info.profile">Profile</span><strong id="infoProfile">n/a</strong></div>
+            </div>
+
+            <div class="inner-card" id="innerCard">
+              <div class="recovery-head">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.3 3.8 2.4 17.4A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.6L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span data-i18n="inner.title">Recovery</span>
+              </div>
+              <p data-i18n-html="inner.body">Use the bootloader to finish an interrupted update.</p>
+              <button class="btn btn-ghost" id="dfuBtn" type="button" data-i18n="inner.button">Continue update</button>
+            </div>
+
+            <div class="runtime-panel" id="runtimePanel" hidden>
+              <div class="runtime-actions">
+                <button class="btn btn-primary" id="enterDfuBtn" type="button" data-i18n="runtime.enter">Enter bootloader</button>
+                <button class="btn btn-ghost" id="connectDfuBtn" type="button" data-i18n="runtime.connect">Already in DFU</button>
+              </div>
+              <p class="runtime-hint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel flash-panel" id="flashPanel" hidden aria-labelledby="flashPanelTitle">
+          <header class="panel-head">
+            <h2 id="flashPanelTitle" data-i18n="flash.profileLabel">Firmware profile</h2>
+          </header>
+          <div class="panel-body">
+            <div class="profile-grid" id="profileGrid"></div>
+            <div class="flash-row">
+              <button class="btn btn-primary" id="flashBtn" type="button" data-i18n="flash.update">Update firmware</button>
+              <button class="btn btn-ghost" id="disconnectBtn" type="button" data-i18n="flash.disconnect">Disconnect</button>
+            </div>
+            <div class="progress" aria-hidden="true"><div class="progress-inner" id="progressBar"></div></div>
+            <div class="flash-status" id="flashStatus">Ready.</div>
+            <div class="flash-log" id="flashLog"></div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <!-- Donations hidden until real links are ready. -->
+        <div class="donate" hidden>
+          <span class="donate-label" id="donateLabel">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.7 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+            <span data-i18n="donate.label">Support the project</span>
+          </span>
+          <div class="donate-actions" role="group" aria-labelledby="donateLabel">
+            <a class="donate-btn" href="#" data-donate="boosty">Boosty</a>
+            <a class="donate-btn" href="#" data-donate="donation-alerts">DonationAlerts</a>
+            <a class="donate-btn" href="#" data-donate="kofi">Ko-fi</a>
+          </div>
+        </div>
+        <div class="site-meta">
+          <button class="version-btn" id="changelogBtn" type="button" aria-haspopup="dialog">
+            <span class="version-tag" id="versionLabel">v0.5.0</span>
+            <span data-i18n="changelog.open">What’s new</span>
+          </button>
+          <a class="site-link" id="repoLink" href="#" target="_blank" rel="noopener" hidden data-i18n="repo.source">Source on GitHub</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="warning-overlay" id="flashWarning" role="alertdialog" aria-modal="true" aria-labelledby="flashWarningTitle" tabindex="-1" hidden>
+    <div class="warning-card">
+      <div class="warning-head">
+        <svg class="warning-tri" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.3 3.8 2.4 17.4A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.6L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <h2 id="flashWarningTitle" data-i18n="warning.title">Before flashing</h2>
+      </div>
+      <ul class="warning-list">
+        <li data-i18n="warning.bullet1">Move the pen 5+ cm away from the surface</li>
+        <li data-i18n="warning.bullet2">Do not disconnect USB</li>
+      </ul>
+      <div class="warning-footer">
+        <div class="warning-actions">
+          <span class="warning-timer" id="flashWarningCount">Starting in 3s</span>
+          <button class="warning-cancel" id="flashWarningCancel" type="button" data-i18n="warning.cancel">Cancel</button>
+        </div>
+        <div class="warning-progress"><span class="warning-progress-bar" id="flashWarningBar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="nativeModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" data-i18n-aria-label="modal.close">×</button>
+      <h2 id="modalTitle" data-i18n="modal.title">Native flasher</h2>
+      <p class="modal-sub" data-i18n="modal.sub">For systems where WebUSB cannot switch the tablet to DFU.</p>
+      <div class="modal-links">
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.4.0-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.4.0-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.4.0-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.4.0-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
+      </div>
+      <div class="modal-note" data-i18n-html="modal.browserNote">
+        <strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.
+      </div>
+      <div class="modal-note" data-i18n-html="modal.manualNote">
+        <strong>Manual DFU:</strong> switch the tablet to bootloader mode (28BD:1227), then reload the page. If it does not connect automatically, use Recovery on the main screen.
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="changelogModal" hidden>
+    <div class="modal changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <button class="modal-close" id="changelogClose" type="button" data-i18n-aria-label="modal.close">×</button>
+      <h2 id="changelogTitle" data-i18n="changelog.title">What’s new</h2>
+      <p class="changelog-meta"><span id="changelogVersion">v0.5.0</span><span id="changelogDate"></span></p>
+      <ul class="changelog-list" id="changelogList"></ul>
+      <a class="changelog-link" id="changelogLink" href="#" target="_blank" rel="noopener" hidden data-i18n="changelog.release">Open release</a>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" hidden>
+    <div class="modal guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <button class="modal-close" id="guideClose" type="button" data-i18n-aria-label="modal.close">×</button>
+      <h2 id="guideTitle" data-i18n="guide.title">Setup guide</h2>
+      <p class="modal-sub" data-i18n="guide.sub">Chrome or Edge over HTTPS or localhost. Close OpenTabletDriver or the XP-Pen driver if the tablet is not in the browser picker.</p>
+
+      <div class="guide-tabs" role="tablist">
+        <button class="guide-tab active" id="guideTabWin" type="button" role="tab" aria-selected="true" data-guide-tab="win" data-i18n="guide.windows">Windows</button>
+        <button class="guide-tab" id="guideTabLinux" type="button" role="tab" aria-selected="false" data-guide-tab="linux" data-i18n="guide.linux">Linux</button>
+      </div>
+
+      <div class="guide-panel" data-guide-panel="win" role="tabpanel">
+        <ol class="guide-list">
+          <li data-i18n="guide.win1">Open this page in Chrome or Edge (HTTPS or localhost).</li>
+          <li data-i18n="guide.win2">Connect the tablet and close OpenTabletDriver or the XP-Pen driver.</li>
+          <li data-i18n="guide.win3">Click Connect device and allow HID access in the browser prompt.</li>
+          <li data-i18n="guide.win4">If Windows blocks WebUSB, use the native flasher from the download menu.</li>
+        </ol>
+      </div>
+
+      <div class="guide-panel" data-guide-panel="linux" role="tabpanel" hidden>
+        <ol class="guide-list">
+          <li data-i18n="guide.linux1">Open this page in Chrome or Chromium (HTTPS or localhost).</li>
+          <li data-i18n="guide.linux2">Run the command below once. It grants your user access to the tablet, Wacom and XP-Pen HID devices.</li>
+          <li data-i18n="guide.linux3">Replug the tablet and reload the page.</li>
+          <li data-i18n="guide.linux4">Stop OpenTabletDriver while flashing; start it again afterwards.</li>
+        </ol>
+        <button class="guide-copy" id="guideCopy" type="button" data-i18n="guide.copy">Copy command</button>
+        <pre class="guide-code"><code id="guideUdev">printf '%s\n' \
+  'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28bd", TAG+="uaccess"' \
+  'SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="28bd", TAG+="uaccess"' \
+  'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="056a", TAG+="uaccess"' \
+  'SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0ac3", ATTR{idProduct}=="ff0f", TAG+="uaccess"' \
+  | sudo tee /etc/udev/rules.d/70-star03-browser.rules >/dev/null
+sudo udevadm control --reload-rules</code></pre>
+        <p class="guide-note" data-i18n="guide.linuxNote">The rule is written to /etc/udev/rules.d/70-star03-browser.rules. If you already have a 70-wacom-browser.rules, you can append these lines to it instead.</p>
+      </div>
+
+      <p class="guide-note" data-i18n="guide.macos">macOS: WebHID/WebUSB is not supported for this tablet yet. Use the native flasher when the macOS build is available.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=43"></script>
+</body>
+</html>

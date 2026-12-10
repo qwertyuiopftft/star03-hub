@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""
+cfw-flash — Safe 1-Command Flash, Benchmark & Rollback Launcher for Star03-OSU-CFW v0.3.2
+Target: XP-Pen Star 03 (28BD:0907, PIC32MX250F128D, UG901_BPU1006_V11)
+"""
+import argparse
+import glob
+import hashlib
+import json
+import math
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path("/home/teru/osu-coach/tools/star03-cfw")
+XPPEN_TOOLS = Path("/home/teru/osu-coach/tools/xppen-tools/xppen-tools")
+V10_HEX = Path("/home/teru/osu-coach/tools/xppen-tools/ic901-code-v10.hex")
+STOCK_HEX = Path("/home/teru/osu-coach/backups/xppen_star03_ug901_stock_IMMUTABLE/ic901-stock.hex")
+MANIFEST_PATH = ROOT / "profiles" / "manifest.json"
+
+
+def load_targets():
+    manifest = json.loads(MANIFEST_PATH.read_text())
+    targets = {}
+    for e in manifest:
+        short = e["short"]
+        targets[short] = {
+            "short": short,
+            "id": e["id"],
+            "title": e["title"],
+            "hex": Path(e["hex"]),
+            "sha256_hex": e["sha256_hex"],
+            "cfg": e["config"],
+        }
+    targets["v10"] = {
+        "short": "v10",
+        "id": "v10_proven_380hz",
+        "title": "Proven Baseline v10 (5x5, adc=16, coil=18, 380 Hz / p50=2.04ms, 0 drops)",
+        "hex": V10_HEX,
+        "sha256_hex": None,
+        "cfg": {"scan_n": 5, "adc_samples": 16, "coil_ticks": 18, "press_div": 1},
+    }
+    targets["stock"] = {
+        "short": "stock",
+        "id": "stock_ug901_v11",
+        "title": "Immutable Factory Stock UG901_BPU1006_V11 (~266 Hz, full stock smoothing)",
+        "hex": STOCK_HEX,
+        "sha256_hex": None,
+        "cfg": {"scan_n": 7, "adc_samples": 50, "coil_ticks": 28, "press_div": 1},
+    }
+    return targets
+
+
+def otd_active() -> bool:
+    r = subprocess.run(["systemctl", "--user", "is-active", "opentabletdriver.service"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() == "active"
+
+
+def otd_stop():
+    if otd_active():
+        print("[*] Останавливаю OpenTabletDriver (чтобы освободить USB)...")
+        subprocess.run(["systemctl", "--user", "stop", "opentabletdriver.service"], check=False)
+        time.sleep(0.6)
+        return True
+    return False
+
+
+def otd_start():
+    print("[*] Запускаю OpenTabletDriver обратно...")
+    subprocess.run(["systemctl", "--user", "start", "opentabletdriver.service"], check=False)
+    time.sleep(1.0)
+
+
+def cmd_list(targets):
+    print("Star03-OSU-CFW v0.4.0 — Доступные прошивки для XP-Pen Star 03 (28BD:0907, PIC32MX230F128H):\n")
+    print(f"  {'KEY':<7} {'ID':<25} {'SCAN':<5} {'ADC':<4} {'COIL':<5} {'P_DIV':<6} ОПИСАНИЕ")
+    print("  " + "-" * 100)
+    for k in ("p1", "p2", "p3", "p4", "v10", "stock"):
+        t = targets[k]
+        c = t["cfg"]
+        sn = f"{c['scan_n']}x{c['scan_n']}"
+        pd = "OSU" if c.get("pure_osu") else f"1/{c['press_div']}"
+        print(f"  {k:<7} {t['id']:<27} {sn:<5} {c['adc_samples']:<4} {c['coil_ticks']:<5} {pd:<6} {t['title']}")
+    print("\nПримеры (v0.4.0 — Locked 1000.0Hz, coil=24, precharge=16us, ADCS=4/429ksps, n=6 plateau):")
+    print("  cfw-flash flash p1          # 1000.0Hz Ultra-Clean RAW (pos1, Pure-OSU, ~2.6px RAW!)")
+    print("  cfw-flash flash p2          # 1000.0Hz Linear RAW (avg LUT-exact, Pure-OSU)")
+    print("  cfw-flash flash p3          # 1000.0Hz + Light RadialHyper (Inner=2.8px, OTD-фильтры выключить!)")
+    print("  cfw-flash flash p4          # ~985Hz Full-Pressure + Pen Buttons RAW (1/32 move / 1/10 idle)")
+    print("  cfw-flash otd-raw           # Выключить ВСЕ фильтры OTD (для p1 RAW / p3 обязательно)")
+    print("  cfw-flash otd-radial-only   # Оставить только RadialFollow в OTD")
+    print("  cfw-flash bench 6           # Замерить живой RPS, 1ms/2ms/3ms гистограмму и шум")
+    print("  cfw-flash diag 3.5          # Глубокий FFT-спектр и HF-шум")
+    print("  cfw-flash rollback          # Мгновенный откат на проверенную v10 (380 Hz)")
+    print("  cfw-flash stock             # Мгновенный откат на заводской сток (~266 Hz)")
+
+
+def cmd_flash(targets, key: str, yes: bool):
+    # Accept either short key (p1) or full id (p1_turbo_5x5_raw)
+    t = targets.get(key)
+    if t is None:
+        for v in targets.values():
+            if v["id"] == key:
+                t = v
+                break
+    if t is None:
+        print(f"[ERR] Неизвестный профиль '{key}'. Запусти: cfw-flash list", file=sys.stderr)
+        sys.exit(1)
+
+    hex_path = t["hex"]
+    if not hex_path.exists():
+        print(f"[ERR] Файл не найден: {hex_path}", file=sys.stderr)
+        sys.exit(1)
+
+    data = hex_path.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    if t["sha256_hex"] and sha != t["sha256_hex"]:
+        print(f"[ERR] SHA256 mismatch для {hex_path}! Пересобери через build_cfw.py!", file=sys.stderr)
+        sys.exit(1)
+    if len(data) != 281644:
+        print(f"[ERR] Неверный размер .hex ({len(data)} B != 281644 B)!", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"\n=== ПРОШИВКА XP-Pen Star 03 -> [{t['short']}] {t['id']} ===")
+    print(f"  Описание: {t['title']}")
+    print(f"  Файл:     {hex_path} ({len(data)} B, sha256={sha[:16]})")
+    print("\n  ВАЖНО: Убери перо с планшета (минимум 5 см выше), чтобы базовая калибровка ADC прошла чисто!")
+    if not yes:
+        try:
+            input("  Нажми Enter когда перо убрано (или Ctrl+C для отмены)... ")
+        except KeyboardInterrupt:
+            print("\nОтменено.")
+            return
+
+    was_running = otd_stop()
+    try:
+        print("[*] Проверяю подключение планшета...")
+        info = subprocess.run([str(XPPEN_TOOLS), "info", "--runtime-pid", "0907"],
+                              capture_output=True, text=True)
+        print(info.stdout, end="")
+        if info.stderr:
+            print(info.stderr, end="", file=sys.stderr)
+
+        in_dfu = ("Bootloader" in info.stdout) or ("1227" in info.stdout) or ("FFF" in info.stdout)
+        if not in_dfu:
+            print("[*] Перевожу планшет в DFU-загрузчик (28BD:1227)...")
+            subprocess.run([str(XPPEN_TOOLS), "dfu", "--runtime-pid", "0907"], check=True)
+            time.sleep(1.5)
+
+        print(f"[*] Шью {hex_path.name} через xppen-tools update...")
+        # xppen-tools требует точное подтверждение перед erase/program.
+        subprocess.run([str(XPPEN_TOOLS), "update", str(hex_path)],
+                       input="UPDATE 28BD:1227\n", text=True, check=True)
+        print("[*] Жду 2.5 сек пока планшет перезагрузится и откалибрует ADC baseline (перо не клади)...")
+        time.sleep(2.5)
+        subprocess.run([str(XPPEN_TOOLS), "info", "--runtime-pid", "0907"], check=False)
+        print(f"\n[OK] ПРОШИВКА [{t['short']}] УСПЕШНО УСТАНОВЛЕНА!")
+    finally:
+        if was_running:
+            otd_start()
+    print("[*] Теперь можешь запустить: cfw-flash bench 6  (чтобы проверить живой RPS и шум!)")
+
+
+def find_star03_hidraws():
+    nodes = {}
+    for sysfs in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
+        uevent = Path(sysfs) / "device" / "uevent"
+        if not uevent.exists():
+            continue
+        txt = uevent.read_text(errors="ignore")
+        if "28BD:00000907" not in txt.upper():
+            continue
+        iface = "?"
+        for rel in ("device/../bInterfaceNumber", "device/../../bInterfaceNumber"):
+            p = Path(sysfs) / rel
+            if p.exists():
+                iface = p.read_text().strip()
+                break
+        nodes[iface] = "/dev/" + Path(sysfs).name
+    return nodes
+
+
+def cmd_bench(duration: float):
+    was_running = otd_stop()
+    fds = []
+    try:
+        nodes = find_star03_hidraws()
+        if not nodes:
+            print("[ERR] XP-Pen Star 03 (28BD:0907) не найден в /dev/hidraw*!", file=sys.stderr)
+            sys.exit(1)
+        print(f"[*] Найдены HID интерфейсы Star 03: {nodes}")
+
+        # Open vendor interface 02 first and send 02 B0 04 activation (OTD raw mode)
+        for iface, dev in sorted(nodes.items()):
+            try:
+                fd = os.open(dev, os.O_RDWR | os.O_NONBLOCK)
+                fds.append((iface, dev, fd))
+            except OSError as e:
+                print(f"  [warn] Не смог открыть {dev} (if {iface}): {e}")
+
+        for iface, dev, fd in fds:
+            if iface == "02":
+                os.write(fd, bytes([0x02, 0xB0, 0x04, 0, 0, 0, 0, 0, 0, 0]))
+                time.sleep(0.05)
+
+        print(f"\n[*] ЗАМЕР {duration:.1f} сек: води пером (или держи неподвижно для теста шума)...")
+        print("    (Жду первый пакет с пера, до 2 минут...)")
+
+        t_first = None
+        t_last = None
+        dts = []
+        xs, ys, ps = [], [], []
+        poll_fds = [fd for _, _, fd in fds]
+
+        deadline = time.monotonic() + duration + 120.0  # up to 2 min wait for pen
+        while True:
+            now = time.monotonic()
+            if t_first is not None and (now - t_first) >= duration:
+                break
+            if t_first is None and now >= deadline:
+                print("[ERR] Таймаут: пакетов от пера не получено! Положи/поводи пером над планшетом.")
+                return
+            rlist, _, _ = select.select(poll_fds, [], [], 0.05)
+            for fd in rlist:
+                try:
+                    pkt = os.read(fd, 64)
+                except BlockingIOError:
+                    continue
+                if len(pkt) >= 8 and pkt[0] == 0x02 and (pkt[1] & 0xE0) == 0xA0:
+                    ts = time.monotonic()
+                    x, y, pr = struct.unpack_from("<HHH", pkt, 2)
+                    if t_first is None:
+                        t_first = ts
+                        print("    [+] Перо поймано! Идёт запись...")
+                    else:
+                        dts.append((ts - t_last) * 1000.0)
+                    t_last = ts
+                    xs.append(x)
+                    ys.append(y)
+                    ps.append(pr)
+
+        if len(dts) < 10:
+            print(f"[WARN] Слишком мало пакетов ({len(dts)+1}).")
+            return
+
+        total_s = t_last - t_first
+        rps = len(dts) / total_s
+        active_dts = [d for d in dts if d < 20.0]
+        lift_gaps = len(dts) - len(active_dts)
+        active_rps = (len(active_dts) / (sum(active_dts) / 1000.0)) if active_dts else rps
+        s_dts = sorted(active_dts if active_dts else dts)
+        def pct(p): return s_dts[min(len(s_dts) - 1, int(len(s_dts) * p))]
+        b1 = sum(1 for d in active_dts if d <= 1.45)
+        b2 = sum(1 for d in active_dts if 1.45 < d <= 2.45)
+        b3 = sum(1 for d in active_dts if 2.45 < d <= 3.45)
+        b4 = sum(1 for d in active_dts if d > 3.45)
+        na = max(1, len(active_dts))
+        drops_5ms = sum(1 for d in active_dts if d > 5.0)
+
+        mx = sum(xs) / len(xs)
+        my = sum(ys) / len(ys)
+        rms_cnt = math.sqrt(sum((x - mx) ** 2 + (y - my) ** 2 for x, y in zip(xs, ys)) / len(xs))
+        span_x = max(xs) - min(xs)
+        span_y = max(ys) - min(ys)
+
+        print(f"\n================ РЕЗУЛЬТАТЫ ЖИВОГО ЗАМЕРА ({len(xs)} пакетов / {total_s:.2f}s) ================")
+        print(f"  Чистый USB RPS   : {active_rps:7.1f} Hz  (общий с паузами отрыва: {rps:.1f} Hz, отрывов >20ms: {lift_gaps})")
+        print(f"  Интервал dt (ms) : min={s_dts[0]:.2f} | p50={pct(0.50):.2f} | p95={pct(0.95):.2f} | p99={pct(0.99):.2f} | max_act={s_dts[-1]:.2f}")
+        print(f"  Гистограмма USB  : 1ms={b1/na*100:5.1f}% | 2ms={b2/na*100:5.1f}% | 3ms={b3/na*100:5.1f}% | >3.5ms={b4/na*100:4.1f}% (дропов >5ms: {drops_5ms})")
+        print(f"  Размах X / Y     : X=[{min(xs)}..{max(xs)}] (span {span_x}) | Y=[{min(ys)}..{max(ys)}] (span {span_y})")
+        print(f"  Давление (0..8k) : min={min(ps)} | max={max(ps)}")
+        if span_x < 400 and span_y < 400:
+            # Stationary noise metrics (200 counts/mm; 55mm -> 1920px => ~5.73 counts/px)
+            print(f"  Статич. шум RMS  : {rms_cnt:.1f} counts = {rms_cnt/200:.3f} mm (~{rms_cnt/5.73:.2f} px на 55mm)")
+        print("================================================================================")
+    finally:
+        for _, _, fd in fds:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if was_running:
+            otd_start()
+
+
+
+OTD_CFG = Path.home() / ".config" / "OpenTabletDriver" / "settings.json"
+OTD_BAK = ROOT / "build" / "otd_settings_before_cfw_raw.json"
+
+
+def cmd_otd_raw():
+    if not OTD_CFG.exists():
+        print(f"[ERR] Не найден {OTD_CFG}")
+        return
+    if not OTD_BAK.exists():
+        OTD_BAK.parent.mkdir(parents=True, exist_ok=True)
+        OTD_BAK.write_bytes(OTD_CFG.read_bytes())
+        print(f"[*] Сохранён бэкап фильтров OTD -> {OTD_BAK}")
+    d = json.loads(OTD_CFG.read_text())
+    changed = []
+    for prof in d.get("Profiles", []):
+        for flt in prof.get("Filters", []):
+            if flt.get("Enable"):
+                flt["Enable"] = False
+                changed.append(flt["Path"].split(".")[-1])
+    OTD_CFG.write_text(json.dumps(d, indent=2) + "\n")
+    subprocess.run(["systemctl", "--user", "restart", "opentabletdriver.service"], check=False)
+    print(f"[OK] Внешние фильтры OTD ВЫКЛЮЧЕНЫ ({changed or 'уже выключены'}) — работает чистый HyperOSU из планшета!")
+    print("     Чтобы вернуть фильтры OTD обратно: cfw-flash otd-restore")
+
+
+def cmd_otd_restore():
+    if not OTD_BAK.exists():
+        print("[ERR] Бэкап OTD не найден (ты ещё не запускал cfw-flash otd-raw).")
+        return
+    OTD_CFG.write_bytes(OTD_BAK.read_bytes())
+    subprocess.run(["systemctl", "--user", "restart", "opentabletdriver.service"], check=False)
+    print("[OK] Твои фильтры OTD (RadialFollow + TemporalResampler) восстановлены и применены!")
+
+
+def cmd_otd_radial_only():
+    if OTD_BAK.exists():
+        OTD_CFG.write_bytes(OTD_BAK.read_bytes())
+    d = json.loads(OTD_CFG.read_text())
+    for prof in d.get("Profiles", []):
+        for flt in prof.get("Filters", []):
+            name = flt["Path"].split(".")[-1]
+            flt["Enable"] = ("RadialFollow" in name)
+    OTD_CFG.write_text(json.dumps(d, indent=2) + "\n")
+    subprocess.run(["systemctl", "--user", "restart", "opentabletdriver.service"], check=False)
+    print("[OK] Включён ТОЛЬКО RadialFollow в OTD (TemporalResampler выключен — на 970 Гц он не нужен и только добавляет +3ms!)")
+
+def main():
+    targets = load_targets()
+    ap = argparse.ArgumentParser(prog="cfw-flash", description="Star03-OSU-CFW v0.3.2 Flash & Bench Utility")
+    sub = ap.add_subparsers(dest="cmd")
+
+    sub.add_parser("list", help="Показать все профили CFW + v10 + stock")
+
+    p_fl = sub.add_parser("flash", help="Прошить профиль (p1, p2, p3, p4, v10, stock)")
+    p_fl.add_argument("profile", help="Имя профиля: p1 | p2 | p3 | p4 | v10 | stock")
+    p_fl.add_argument("--yes", "-y", action="store_true", help="Не спрашивать подтверждение Enter")
+
+    p_rb = sub.add_parser("rollback", help="Мгновенный откат на проверенную v10 (380 Hz)")
+    p_rb.add_argument("--yes", "-y", action="store_true")
+
+    p_st = sub.add_parser("stock", help="Мгновенный откат на заводской сток")
+    p_st.add_argument("--yes", "-y", action="store_true")
+
+    p_bn = sub.add_parser("bench", help="Замерить живой RPS, p50/p99, дропы и шум пера")
+    p_bn.add_argument("seconds", nargs="?", type=float, default=6.0)
+
+    sub.add_parser("verify", help="Запустить полный статический + Unicorn MIPS32 тест всех CFW")
+    sub.add_parser("otd-raw", help="Выключить фильтры OTD (для чистого HyperOSU из прошивки)")
+    sub.add_parser("otd-restore", help="Вернуть сохранённые фильтры OTD обратно")
+    sub.add_parser("otd-radial-only", help="Включить ТОЛЬКО RadialFollow в OTD (идеально для 970Hz RAW p1!)")
+    p_dg = sub.add_parser("diag", help="Спектр FFT и глубокая диагностика шума пера")
+    p_dg.add_argument("seconds", nargs="?", type=float, default=3.5)
+
+    args = ap.parse_args()
+    if args.cmd in (None, "list"):
+        cmd_list(targets)
+    elif args.cmd == "flash":
+        cmd_flash(targets, args.profile, args.yes)
+    elif args.cmd == "rollback":
+        cmd_flash(targets, "v10", args.yes)
+    elif args.cmd == "stock":
+        cmd_flash(targets, "stock", args.yes)
+    elif args.cmd == "bench":
+        cmd_bench(args.seconds)
+    elif args.cmd == "verify":
+        subprocess.run(["python3", str(ROOT / "verify_cfw_unicorn.py")], check=True)
+    elif args.cmd == "otd-raw":
+        cmd_otd_raw()
+    elif args.cmd == "otd-restore":
+        cmd_otd_restore()
+    elif args.cmd == "otd-radial-only":
+        cmd_otd_radial_only()
+    elif args.cmd == "diag":
+        subprocess.run(["python3", str(ROOT / "diag_noise.py"), str(args.seconds)], check=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+[package]
+name = "star03-flasher"
+version = "0.4.0"
+edition = "2021"
+description = "Star03 OSU CFW Flasher — XP-Pen Star 03 v2 / UGEE M708 V2"
+license = "MIT"
+
+[dependencies]
+eframe = "0.33.3"
+sha2 = "0.10"

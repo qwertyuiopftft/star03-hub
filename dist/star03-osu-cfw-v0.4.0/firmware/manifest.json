@@ -1,0 +1,50 @@
+{
+  "name": "Star03 OSU CFW",
+  "version": "0.4.0",
+  "target": {
+    "mcu": "PIC32MX230F128H",
+    "devid": "0x26A02053",
+    "firmware_prefix": "UG901_BPU1006",
+    "runtime_pid": "0907",
+    "boot_pid": "1227",
+    "vendor": "28BD"
+  },
+  "profiles": [
+    {
+      "key": "p1",
+      "file": "p1_v04_osu_1000hz_raw_pos1.hex",
+      "crc": "0x802D",
+      "title": "v0.4.0 p1 \u2014 995.3 Hz RAW (pos1, Pure-OSU)",
+      "otd": "Antichatter 3.5/1.5 (smooth) or RadialFollow 8/15; OTD RAW also works.",
+      "size": 281644,
+      "sha256": "a1e7bcc577a8d8b845d028fd6ed0bd24e2666b7d339c6d65537da6eb23233e62"
+    },
+    {
+      "key": "p5",
+      "file": "p5_v04_osu_1000hz_smooth_avg_rh.hex",
+      "crc": "0xE4B6",
+      "title": "v0.4.0 p5 \u2014 SMOOTH (avg + built-in RadialHyper)",
+      "otd": "OTD RAW (no filters) \u2014 the built-in filter is already active.",
+      "size": 281644,
+      "sha256": "e5369b37a643f5e68c18a2891ee7e2e31b426cfe7b8d52628a29adecc7682952"
+    },
+    {
+      "key": "v10",
+      "file": "ic901-code-v10.hex",
+      "crc": null,
+      "title": "Proven safe rollback \u2014 v10 380 Hz, 0 drops",
+      "otd": "Restore OTD settings you used before.",
+      "size": 281644,
+      "sha256": "03fd4a9d9394c6e2f6a87d707ffe684fa7a7f07f6254459bb16c9782208adcd6"
+    },
+    {
+      "key": "stock",
+      "file": "ic901-stock.hex",
+      "crc": null,
+      "title": "Factory stock UG901_BPU1006_V11 (~266 Hz)",
+      "otd": "Restore OTD settings you used before.",
+      "size": 281644,
+      "sha256": "bf9f719ce3fec30a2fb2917e21a94f55271ddeb4c4db26f16ee6fdad1d122e9e"
+    }
+  ]
+}

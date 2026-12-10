@@ -1,0 +1,35 @@
+# Changelog
+
+## [0.5.0] - 2026-12-10
+
+### Added
+
+- `p8` daily driver: 998.2 Hz, 99.3% 1 ms intervals, 0 drops >5 ms,
+  pressure/buttons at 1/128, RAW (no smoothing).
+- `p9` Pure-OSU: 1000.2 Hz, 99.5% 1 ms, 0 drops >5 ms, pressure on demand, RAW.
+- `p12` experimental light smoothing: EMA alpha=32, 988 Hz,
+  frame-to-frame jitter 0.012 mm.
+- Setup guide in the web flasher with Windows/Linux instructions and a
+  copyable udev rule for Star03, Wacom and XP-Pen HID devices.
+- Update banner and changelog modal. `site/version.json` is the release feed;
+  the site polls it and shows a notice when a newer version is deployed.
+- GitHub Pages workflow: tagged releases are deployed from `site/`.
+
+### Changed
+
+- Web flasher profiles are now `p8` (recommended), `p9`, `p12`,
+  `v10` (rollback) and `stock` (recovery).
+- `p1` and `p5` were removed from the web manifest; they remain in the
+  native/legacy firmware set.
+- The donation block is hidden until real links are ready.
+- The setup guide targets the production HTTPS site, not localhost.
+
+### Firmware notes
+
+- `p8`/`p9`/`p12` keep the bootloader and calibration pages untouched.
+- `p8` uses 1/128 pressure decimation while moving, 1/10 while idle.
+- `p9` uses on-demand pressure sweeps and keeps 1000 Hz XY.
+- `p12` is useful for static/review measurements; it adds ~8 ms lag.
+- `p13`/`p14` are development-only and are not shipped in the web manifest.
+- Raw 0.03 mm HF jitter with low latency is not achievable on this
+  analog front-end; see `AUDIT_V05_RU.md`.

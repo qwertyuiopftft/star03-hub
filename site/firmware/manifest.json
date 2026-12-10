@@ -1,0 +1,62 @@
+{
+  "target": {
+    "mcu": "PIC32MX230F128H",
+    "devid": "0x26A02053",
+    "vendor_id": 10429,
+    "runtime_pid": 2311,
+    "dfu_pid": 4647,
+    "firmware_prefix": "UG901_BPU1006"
+  },
+  "profiles": [
+    {
+      "key": "p8",
+      "title": "p8 \u2014 998 Hz RAW + Pressure",
+      "desc": "Daily driver: 998.2 Hz, 99.3% 1 ms, 0 drops >5 ms, pressure 1/128, RAW.",
+      "file": "p8.b64",
+      "crc": 236,
+      "crc_hex": "0x00EC",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
+      "key": "p9",
+      "title": "p9 \u2014 1000 Hz Pure-OSU",
+      "desc": "Pure osu: 1000.2 Hz, 99.5% 1 ms, 0 drops >5 ms, pressure on demand, RAW.",
+      "file": "p9.b64",
+      "crc": 47200,
+      "crc_hex": "0xB860",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
+      "key": "p12",
+      "title": "p12 \u2014 Light Smoothing (experimental)",
+      "desc": "Light EMA \u03b1=32: 988 Hz, frame-to-frame jitter 0.012 mm. Experimental; adds ~8 ms lag.",
+      "file": "p12.b64",
+      "crc": 26546,
+      "crc_hex": "0x67B2",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
+      "key": "v10",
+      "title": "v10 \u2014 Safe rollback",
+      "desc": "Proven 380 Hz baseline, 0 drops.",
+      "file": "v10.b64",
+      "crc": 55039,
+      "crc_hex": "0xD6FF",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
+      "key": "stock",
+      "title": "stock \u2014 Factory firmware",
+      "desc": "Factory UG901_BPU1006_V11, ~266 Hz. Recovery image.",
+      "file": "stock.b64",
+      "crc": 53861,
+      "crc_hex": "0xD265",
+      "records": 6403,
+      "stream_bytes": 134419
+    }
+  ]
+}

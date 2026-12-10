@@ -24,6 +24,7 @@ lab/results_*.json
 profiles/*.bin
 
 # Cloudflare / Wrangler
+site-dist/
 .wrangler/
 site/.wrangler/
 

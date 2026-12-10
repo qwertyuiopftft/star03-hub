@@ -5,6 +5,7 @@
 /* Hallmark · dropped browserNote · footer browser note replaced by project donation shortcuts */
 /* Hallmark · pre-emit critique: P5 H4 E4 S4 R5 V4 · weakest: E, the empty screen could still read as a blank page; filled it with a live device spec table and a recovery block instead of a centred empty card */
 /* Hallmark · dropped deviceIcon · decorative icon square removed; device state is carried by the spec table */
+/* Hallmark · dropped downloads/star03-osu-cfw-v0.4.0-linux.tar.gz, downloads/star03-osu-cfw-v0.4.0-macos.tar.gz, downloads/star03-osu-cfw-v0.4.0-universal.zip, downloads/star03-osu-cfw-v0.4.0-windows.zip · replaced by v0.5.0 native archives */
 @import url("./tokens.css?v=5");
 @import url("./base.css");
 

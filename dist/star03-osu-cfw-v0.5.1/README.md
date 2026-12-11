@@ -58,6 +58,11 @@ flash unless you have independently confirmed compatibility.
 4. Choose **1) Check tablet / hardware revision** first.
 5. Then choose **2) Flash recommended p8**.
 
+Do **not** install Zadig/WinUSB to make WebUSB work: it replaces the HID
+driver, so pen input, OpenTabletDriver and the native HID tools stop working
+until the HID driver is restored. The native flasher uses the Windows HID API
+and needs no driver replacement.
+
 If Windows blocks the bundled `xppen-tools.exe`, allow it in Defender/SmartScreen.
 
 ### Linux

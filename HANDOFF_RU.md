@@ -973,7 +973,7 @@ download-меню и финальный zip.
   пришлось подключать вручную после re-enumeration; на реальном Windows
   оно должно появиться само.
 - Пересобран `star03-web-flasher-site.zip` под v0.5.1:
-  `SHA-256 99d5125813328e785165301e61f4591e7dc05c0f25f01818b23bf5fcf419d9e5`.
+  `SHA-256 c9bc306b17b3eaad370bfb37d5f6fc0b69638b3bca4f8535a3e65c8306baf243`.
 - Нативные архивы v0.5.1 и старый hotfix удалены из `site/downloads`;
   ссылки в меню и модалке переведены на v0.5.1.
 - GitHub Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.1>

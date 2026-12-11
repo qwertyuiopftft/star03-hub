@@ -50,6 +50,9 @@ Production must be served over HTTPS.
 On Windows, WebUSB may be unable to switch the HID tablet into DFU. Enter DFU
 with the native `bin\windows-x64\xppen-tools.exe dfu --runtime-pid 0907`,
 then click **Already in DFU** in the web flasher (or use `flash.bat`).
+Do **not** install Zadig/WinUSB just for this: it replaces the HID driver and
+breaks pen input, OpenTabletDriver and the native HID tools until the HID
+driver is restored.
 
 ### Hosting
 

@@ -230,7 +230,8 @@
           <li data-i18n="guide.win1">Open this page in Chrome or Edge (HTTPS or localhost).</li>
           <li data-i18n="guide.win2">Connect the tablet and close OpenTabletDriver or the XP-Pen driver.</li>
           <li data-i18n="guide.win3">Click Connect device and allow HID access in the browser prompt.</li>
-          <li data-i18n="guide.win4">If Windows blocks WebUSB, use the native flasher from the download menu.</li>
+          <li data-i18n="guide.win4">If Windows blocks WebUSB, run xppen-tools.exe dfu --runtime-pid 0907 from the native archive, then click “Already in DFU”.</li>
+          <li data-i18n="guide.win5">Do not install Zadig/WinUSB just for WebUSB: it replaces the HID driver and breaks pen/OTD/native tools until the HID driver is restored.</li>
         </ol>
       </div>
 
@@ -258,6 +259,6 @@ sudo udevadm control --reload-rules</code></pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>

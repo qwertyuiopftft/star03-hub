@@ -141,7 +141,7 @@ same firmware images.
 ## Tested
 
 - Linux, Chromium 155, 2026-12-10.
-- Entered DFU from runtime through WebUSB.
+- Entered DFU from runtime through WebUSB (Linux only).
 - Flashed p8 over WebHID: 583 program frames, device CRC `0x00EC`, FINALIZE,
   runtime re-enumeration to `28BD:0907`.
 - The tablet still reports `UG901_BPU1006_V11`, 8192 pressure levels, and the
@@ -151,8 +151,9 @@ same firmware images.
 
 - The DFU entry request (`GET_DESCRIPTOR` string index `0xC8`) is a known
   XP-Pen/UGEE backdoor used by the official updater. Chrome exposes it through
-  WebUSB. Some Windows driver setups may block WebUSB access to HID-class
-  devices; in that case use the native flasher.
+  WebUSB on Linux. On Windows Chrome cannot claim the tablet's HID interfaces,
+  so the page hides this button; use the native `flash.bat` instead. The page
+  can still flash a tablet that the native tool has already put into DFU.
 - The firmware files are patched community images. Flashing is at your own risk.
 - p8: 998.2 Hz, 0 drops >5 ms, pressure 1/128. Best with OTD filters off.
 - p9: 1000.2 Hz, 0 drops >5 ms, pressure on demand. Pure osu.

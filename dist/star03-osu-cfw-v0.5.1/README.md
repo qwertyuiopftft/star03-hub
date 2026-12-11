@@ -63,6 +63,10 @@ driver, so pen input, OpenTabletDriver and the native HID tools stop working
 until the HID driver is restored. The native flasher uses the Windows HID API
 and needs no driver replacement.
 
+The web page cannot switch the tablet to DFU on Windows. It can still flash
+the tablet after `flash.bat` / `xppen-tools.exe dfu` has put it into DFU;
+choose “Already in DFU” on the page in that case.
+
 If Windows blocks the bundled `xppen-tools.exe`, allow it in Defender/SmartScreen.
 
 ### Linux

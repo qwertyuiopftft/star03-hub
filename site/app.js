@@ -19,6 +19,12 @@
   const SUCCESS_HIDE_PENDING_MS = 15000;
   const APP_VERSION = "0.5.1";
   const VERSION_POLL_MS = 5 * 60 * 1000;
+  // WebUSB cannot claim the tablet's HID interfaces on Windows, so the
+  // browser-side DFU entry only works on Linux. Windows users get the native
+  // flasher instead.
+  const IS_WINDOWS =
+    /Windows|Win32|Win64/i.test(navigator.userAgent || "") ||
+    (navigator.userAgentData && navigator.userAgentData.platform === "Windows");
 
   const TRANSLATIONS = {
     en: {
@@ -64,7 +70,9 @@
       "inner.button": "Continue update",
       "runtime.enter": "Enter bootloader",
       "runtime.connect": "Already in DFU",
-      "runtime.hint": "After switching, select 28BD:1227 in Chrome. On Windows, the native xppen-tools.exe dfu --runtime-pid 0907 is more reliable; then click “Already in DFU”.",
+      "runtime.hint": "After switching, select 28BD:1227 in Chrome.",
+      "runtime.winNote": "WebUSB cannot switch this HID tablet to DFU on Windows. Download the native flasher: flash.bat enters DFU and flashes the firmware by itself.",
+      "runtime.winDownload": "Download Windows flasher",
       "flash.profileLabel": "Firmware profile",
       "flash.update": "Update firmware",
       "flash.disconnect": "Disconnect",
@@ -108,11 +116,11 @@
       "guide.sub": "Chrome or Edge over HTTPS. Close OpenTabletDriver or the XP-Pen driver if the tablet is not in the browser picker.",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "Open the hosted page in Chrome or Edge over HTTPS.",
-      "guide.win2": "Connect the tablet and close OpenTabletDriver or the XP-Pen driver.",
-      "guide.win3": "Click Connect device and allow HID access in the browser prompt.",
-      "guide.win4": "If Windows blocks WebUSB, run xppen-tools.exe dfu --runtime-pid 0907 from the native archive, then click “Already in DFU”.",
-      "guide.win5": "Do not install Zadig/WinUSB just for WebUSB: it replaces the HID driver and breaks pen/OTD/native tools until the HID driver is restored.",
+      "guide.win1": "Download the Windows archive and extract it.",
+      "guide.win2": "Run flash.bat and choose 1) Check tablet / hardware revision.",
+      "guide.win3": "Then choose 2) Flash recommended p8. The flasher switches the tablet to DFU and back automatically.",
+      "guide.win4": "If it asks “Continue without the DEVID check?”, answer y.",
+      "guide.win5": "The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.",
       "guide.linux1": "Open the hosted page in Chrome or Chromium over HTTPS.",
       "guide.linux2": "Run the command below once. It grants your user access to the tablet, Wacom and XP-Pen HID devices.",
       "guide.linux3": "Replug the tablet and reload the page.",
@@ -142,6 +150,7 @@
       "modal.manualNote": "<strong>Manual DFU:</strong> switch the tablet to bootloader mode (28BD:1227), then reload the page. If it does not connect automatically, use Recovery on the main screen.",
       "toast.webhidUnavailable": "WebHID unavailable.",
       "toast.usbUnavailable": "WebUSB unavailable. Use the native flasher.",
+      "toast.windowsDfuUnsupported": "On Windows the browser cannot switch the tablet to DFU. Use the native flasher.",
       "toast.noDevice": "No device selected.",
       "toast.bootloaderNotSelected": "Bootloader not selected.",
       "toast.noBootloader": "Bootloader not selected.",
@@ -207,7 +216,9 @@
       "inner.button": "Продолжить обновление",
       "runtime.enter": "Перейти в загрузчик",
       "runtime.connect": "Уже в загрузчике (DFU)",
-      "runtime.hint": "После перехода выберите 28BD:1227 в окне Chrome. На Windows надёжнее xppen-tools.exe dfu --runtime-pid 0907 из нативного архива, затем «Уже в загрузчике (DFU)».",
+      "runtime.hint": "После перехода выберите 28BD:1227 в окне Chrome.",
+      "runtime.winNote": "WebUSB не может перевести этот HID-планшет в DFU на Windows. Скачайте нативный флешер: flash.bat сам переведёт планшет в DFU и прошьёт его.",
+      "runtime.winDownload": "Скачать флешер для Windows",
       "flash.profileLabel": "Профиль прошивки",
       "flash.update": "Обновить прошивку",
       "flash.disconnect": "Отключить",
@@ -251,11 +262,11 @@
       "guide.sub": "Chrome или Edge, HTTPS. Закройте OpenTabletDriver или драйвер XP-Pen, если планшета нет в окне выбора.",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "Откройте сайт в Chrome или Edge по HTTPS.",
-      "guide.win2": "Подключите планшет и закройте OpenTabletDriver или драйвер XP-Pen.",
-      "guide.win3": "Нажмите «Подключить устройство» и разрешите доступ к HID в окне браузера.",
-      "guide.win4": "Если Windows блокирует WebUSB, запустите xppen-tools.exe dfu --runtime-pid 0907 из нативного архива и нажмите «Уже в загрузчике (DFU)».",
-      "guide.win5": "Не ставьте Zadig/WinUSB ради WebUSB: он заменяет HID-драйвер, и перо/OTD/нативные инструменты перестают работать, пока не вернёте HID-драйвер.",
+      "guide.win1": "Скачайте Windows-архив и распакуйте его.",
+      "guide.win2": "Запустите flash.bat и выберите 1) Check tablet / hardware revision.",
+      "guide.win3": "Затем выберите 2) Flash recommended p8 — флешер сам переведёт планшет в DFU и вернёт обратно.",
+      "guide.win4": "Если появится вопрос «Continue without the DEVID check?», ответьте y.",
+      "guide.win5": "Вход в DFU через WebUSB на Windows не работает. После ручного xppen-tools.exe dfu --runtime-pid 0907 можно нажать «Уже в загрузчике (DFU)» на этой странице.",
       "guide.linux1": "Откройте сайт в Chrome или Chromium по HTTPS.",
       "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету, Wacom и XP-Pen HID.",
       "guide.linux3": "Переподключите планшет и обновите страницу.",
@@ -285,6 +296,7 @@
       "modal.manualNote": "<strong>Ручной DFU:</strong> переведите планшет в режим загрузчика (28BD:1227) и перезагрузите страницу. Если он не подключится сам, используйте блок «Восстановление» на главном экране.",
       "toast.webhidUnavailable": "WebHID недоступен.",
       "toast.usbUnavailable": "WebUSB недоступен. Используйте нативный прошивальщик.",
+      "toast.windowsDfuUnsupported": "На Windows браузер не может перевести планшет в DFU. Используйте нативный флешер.",
       "toast.noDevice": "Устройство не выбрано.",
       "toast.bootloaderNotSelected": "Загрузчик не выбран.",
       "toast.noBootloader": "Загрузчик не выбран.",
@@ -350,7 +362,9 @@
       "inner.button": "继续更新",
       "runtime.enter": "进入引导模式",
       "runtime.connect": "已在 DFU 模式",
-      "runtime.hint": "切换后，请在 Chrome 中选择 28BD:1227。Windows 上更可靠的方式：从原生压缩包运行 xppen-tools.exe dfu --runtime-pid 0907，然后点击“已在 DFU 中”。",
+      "runtime.hint": "切换后，请在 Chrome 中选择 28BD:1227。",
+      "runtime.winNote": "Windows 上 WebUSB 无法将此 HID 平板切换到 DFU。请下载原生刷写器：flash.bat 会自动进入 DFU 并完成刷写。",
+      "runtime.winDownload": "下载 Windows 刷写器",
       "flash.profileLabel": "固件配置文件",
       "flash.update": "更新固件",
       "flash.disconnect": "断开连接",
@@ -394,11 +408,11 @@
       "guide.sub": "需要 Chrome/Edge 和 HTTPS。如果浏览器找不到平板，请关闭 OpenTabletDriver 或 XP-Pen 驱动。",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "在 Chrome 或 Edge 中通过 HTTPS 打开网站。",
-      "guide.win2": "连接平板，并关闭 OpenTabletDriver 或 XP-Pen 驱动。",
-      "guide.win3": "点击“连接设备”，并在浏览器提示中允许 HID 访问。",
-      "guide.win4": "如果 Windows 阻止 WebUSB，请从原生压缩包运行 xppen-tools.exe dfu --runtime-pid 0907，然后点击“已在 DFU 中”。",
-      "guide.win5": "不要为了 WebUSB 安装 Zadig/WinUSB：它会替换 HID 驱动，导致笔/OTD/原生工具在恢复 HID 驱动前无法使用。",
+      "guide.win1": "下载 Windows 压缩包并解压。",
+      "guide.win2": "运行 flash.bat，选择 1) Check tablet / hardware revision。",
+      "guide.win3": "然后选择 2) Flash recommended p8，刷写器会自动进入 DFU 并完成刷写。",
+      "guide.win4": "如果询问 “Continue without the DEVID check?”，请输入 y。",
+      "guide.win5": "Windows 上无法通过 WebUSB 进入 DFU。手动运行 xppen-tools.exe dfu --runtime-pid 0907 后，仍可点击本页的“已在 DFU 中”。",
       "guide.linux1": "在 Chrome 或 Chromium 中通过 HTTPS 打开网站。",
       "guide.linux2": "执行下面的命令一次。它会为当前用户开放平板、Wacom 和 XP-Pen HID 设备访问权限。",
       "guide.linux3": "重新插拔平板并刷新页面。",
@@ -428,6 +442,7 @@
       "modal.manualNote": "<strong>手动 DFU：</strong>将平板切换到引导模式（28BD:1227）后刷新页面。如果未能自动连接，请使用主界面的“恢复”区块。",
       "toast.webhidUnavailable": "WebHID 不可用。",
       "toast.usbUnavailable": "WebUSB 不可用。请使用原生刷写器。",
+      "toast.windowsDfuUnsupported": "在 Windows 上浏览器无法将平板切换到 DFU。请使用原生刷写器。",
       "toast.noDevice": "未选择设备。",
       "toast.bootloaderNotSelected": "未选择引导程序。",
       "toast.noBootloader": "未选择引导程序。",
@@ -513,6 +528,8 @@
     connectBtn: $("#connectBtn"),
     enterDfuBtn: $("#enterDfuBtn"),
     connectDfuBtn: $("#connectDfuBtn"),
+    runtimeHint: $("#runtimeHint"),
+    runtimeWindows: $("#runtimeWindows"),
     dfuBtn: $("#dfuBtn"),
     nativeBtn: $("#nativeBtn"),
     nativeModal: $("#nativeModal"),
@@ -759,6 +776,9 @@
     if (ui.inner) ui.inner.hidden = !browserReady || (state.mode !== "empty" && state.mode !== "connecting");
     if (ui.info) ui.info.hidden = false;
     if (ui.runtime) ui.runtime.hidden = state.mode !== "runtime";
+    if (ui.enterDfuBtn) ui.enterDfuBtn.hidden = IS_WINDOWS;
+    if (ui.runtimeHint) ui.runtimeHint.hidden = IS_WINDOWS;
+    if (ui.runtimeWindows) ui.runtimeWindows.hidden = !IS_WINDOWS;
     if (ui.flashPanel) ui.flashPanel.hidden = !showFlash;
     if (ui.connectBtn) {
       ui.connectBtn.hidden = connected;
@@ -1411,6 +1431,11 @@
   }
 
   async function enterBootloader() {
+    if (IS_WINDOWS) {
+      toast(t("toast.windowsDfuUnsupported"), true);
+      showNativeModal();
+      return;
+    }
     if (!state.device || state.device.productId !== RUNTIME_PID) return;
     if (!usbSupported) {
       showNativeModal();

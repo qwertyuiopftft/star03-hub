@@ -118,7 +118,11 @@
                 <button class="btn btn-primary" id="enterDfuBtn" type="button" data-i18n="runtime.enter">Enter bootloader</button>
                 <button class="btn btn-ghost" id="connectDfuBtn" type="button" data-i18n="runtime.connect">Already in DFU</button>
               </div>
-              <p class="runtime-hint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
+              <p class="runtime-hint" id="runtimeHint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
+              <div class="runtime-windows" id="runtimeWindows" hidden>
+                <p class="runtime-hint" data-i18n="runtime.winNote">WebUSB cannot switch this HID tablet to DFU on Windows. Download the native flasher: flash.bat enters DFU and flashes the firmware by itself.</p>
+                <a class="btn btn-ghost runtime-windows-btn" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download data-i18n="runtime.winDownload">Download Windows flasher</a>
+              </div>
             </div>
           </div>
         </section>
@@ -227,11 +231,11 @@
 
       <div class="guide-panel" data-guide-panel="win" role="tabpanel">
         <ol class="guide-list">
-          <li data-i18n="guide.win1">Open this page in Chrome or Edge (HTTPS or localhost).</li>
-          <li data-i18n="guide.win2">Connect the tablet and close OpenTabletDriver or the XP-Pen driver.</li>
-          <li data-i18n="guide.win3">Click Connect device and allow HID access in the browser prompt.</li>
-          <li data-i18n="guide.win4">If Windows blocks WebUSB, run xppen-tools.exe dfu --runtime-pid 0907 from the native archive, then click “Already in DFU”.</li>
-          <li data-i18n="guide.win5">Do not install Zadig/WinUSB just for WebUSB: it replaces the HID driver and breaks pen/OTD/native tools until the HID driver is restored.</li>
+          <li data-i18n="guide.win1">Download the Windows archive and extract it.</li>
+          <li data-i18n="guide.win2">Run flash.bat and choose 1) Check tablet / hardware revision.</li>
+          <li data-i18n="guide.win3">Then choose 2) Flash recommended p8. The flasher switches the tablet to DFU and back automatically.</li>
+          <li data-i18n="guide.win4">If it asks “Continue without the DEVID check?”, answer y.</li>
+          <li data-i18n="guide.win5">The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.</li>
         </ol>
       </div>
 
@@ -259,6 +263,6 @@ sudo udevadm control --reload-rules</code></pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=45"></script>
+  <script src="app.js?v=46"></script>
 </body>
 </html>

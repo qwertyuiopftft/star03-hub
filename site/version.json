@@ -6,17 +6,17 @@
   "notes": {
     "en": [
       "Windows native flasher v0.5.1: fixed the DEVID read timeout.",
-      "Windows: enter DFU with xppen-tools.exe dfu --runtime-pid 0907, then finish in the browser or native flasher.",
+      "Windows: the site disables WebUSB bootloader entry and walks through the native flash.bat instead.",
       "Firmware p8, p9 and p12 are unchanged."
     ],
     "ru": [
       "Нативный Windows-флешер v0.5.1: исправлен таймаут чтения DEVID.",
-      "Windows: вход в DFU через xppen-tools.exe dfu --runtime-pid 0907, затем прошивка в браузере или нативным флешером.",
+      "Windows: сайт больше не предлагает вход в DFU через WebUSB; гайд ведёт через нативный flash.bat.",
       "Прошивки p8, p9 и p12 не менялись."
     ],
     "zh": [
       "Windows 原生刷写器 v0.5.1：修复 DEVID 读取超时。",
-      "Windows：先用 xppen-tools.exe dfu --runtime-pid 0907 进入 DFU，再用浏览器或原生刷写器完成。",
+      "Windows：网站不再提供 WebUSB 进入 DFU，指南改为使用原生 flash.bat。",
       "p8、p9、p12 固件未变。"
     ]
   }

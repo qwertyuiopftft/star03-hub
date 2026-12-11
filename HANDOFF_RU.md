@@ -973,7 +973,7 @@ download-меню и финальный zip.
   пришлось подключать вручную после re-enumeration; на реальном Windows
   оно должно появиться само.
 - Пересобран `star03-web-flasher-site.zip` под v0.5.1:
-  `SHA-256 c9bc306b17b3eaad370bfb37d5f6fc0b69638b3bca4f8535a3e65c8306baf243`.
+  `SHA-256 f44d4bd7147e1f86f012587a4fc0d1bbf82fc43d8d1330487bb8e3d41defebc4`.
 - Нативные архивы v0.5.1 и старый hotfix удалены из `site/downloads`;
   ссылки в меню и модалке переведены на v0.5.1.
 - GitHub Release: <https://github.com/qwertyuiopftft/star03-hub/releases/tag/v0.5.1>
@@ -982,3 +982,26 @@ download-меню и финальный zip.
   `star03-web-flasher-site.zip` совпадают по SHA-256.
 - Проверка живого зеркала: v0.5.1, WebHID/WebUSB доступны, changelog 3 пункта,
   mobile 390 px без overflow, `sloplint` clean.
+
+---
+
+## 27. Windows: запрет WebUSB-входа в DFU + нативный гайд (2026-12-11)
+
+- Причина: на Windows Chrome не может захватить HID-интерфейсы планшета,
+  поэтому кнопка «Перейти в загрузчик» через WebUSB заведомо не работает.
+  WebHID-прошивка уже находящегося в DFU планшета работает.
+- Сайт:
+  - на Windows кнопка входа в DFU скрыта, вместо неё показано объяснение
+    и ссылка на скачивание Windows-архива;
+  - кнопка «Уже в загрузчике (DFU)» остаётся — после ручного
+    `xppen-tools.exe dfu --runtime-pid 0907`;
+  - `enterBootloader()` дополнительно защищён проверкой ОС;
+  - гайд Windows переписан на `flash.bat`: download → `1) Check` →
+    `2) Flash p8` → при вопросе про DEVID ответить `y`;
+  - тексты обновлены на en/ru/zh, `app.js?v=46`.
+- Документация: `README.md`, `CHANGELOG.md`, `site/version.json` и
+  `dist/star03-osu-cfw-v0.5.1/README.md` описывают нативный путь.
+- Проверка: Playwright с Windows UA — кнопка входа скрыта, блок с
+  предупреждением и ссылкой виден; с Linux UA — кнопка входа видна,
+  предупреждение скрыто; mobile 390 px без overflow.
+- Версия остаётся v0.5.1 (изменён только сайт); site zip пересобран.

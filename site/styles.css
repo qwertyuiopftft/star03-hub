@@ -571,6 +571,22 @@
   line-height: 1.6;
 }
 
+.runtime-windows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.runtime-windows .runtime-hint {
+  flex: 1 1 260px;
+  margin-top: 0;
+}
+
+.runtime-windows-btn {
+  flex: 0 0 auto;
+}
+
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

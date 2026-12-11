@@ -10,8 +10,10 @@
 - Windows native flasher: when the DEVID dump times out, explain the known
   Windows limitation and offer to continue without the DEVID check. The
   bootloader still verifies the firmware CRC before `FINALIZE`.
-- Windows setup guide: direct users to `xppen-tools.exe dfu --runtime-pid
-  0907`, then “Already in DFU” / the native flasher.
+- Windows: the web flasher no longer offers WebUSB DFU entry (Chrome cannot
+  claim the tablet's HID interfaces on Windows). The Windows guide now walks
+  through the native `flash.bat`, with `xppen-tools.exe dfu --runtime-pid
+  0907` + “Already in DFU” as the browser fallback.
 
 ### Changed
 

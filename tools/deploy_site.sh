@@ -10,17 +10,8 @@ VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["vers
 python3 "$ROOT/tools/check_release.py" "v$VERSION"
 node --check "$ROOT/site/app.js"
 
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/star03-pages.XXXXXX")"
-trap 'rm -rf "$STAGE"' EXIT
-
-rsync -a \
-  --exclude='.hallmark' \
-  --exclude='.wrangler' \
-  --exclude='README.md' \
-  --exclude='README_RU.md' \
-  --exclude='serve.sh' \
-  "$ROOT/site/" "$STAGE/"
-
+STAGE="$ROOT/site-dist"
+bash "$ROOT/tools/build_site.sh"
 echo "Deploying v$VERSION to Cloudflare Pages project '$PROJECT' (branch '$BRANCH')..."
 npx --yes wrangler@latest pages deploy "$STAGE" \
   --project-name "$PROJECT" \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the Workers.dev mirror that proxies the current Pages production site.
+# Serve a full copy directly on Workers, independent of Pages.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,5 +9,6 @@ node --check "$ROOT/site/app.js"
 
 echo "Deploying v$VERSION Workers mirror..."
 cd "$ROOT"
+bash tools/build_site.sh
 npx --yes wrangler@latest deploy --config worker/wrangler.jsonc
 echo "Mirror: https://star03-hub.akmoy44.workers.dev/"

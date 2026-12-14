@@ -10,7 +10,7 @@
   "profiles": [
     {
       "key": "p8",
-      "title": "p8 \u2014 998 Hz RAW + Pressure",
+      "title": "p8 — 998 Hz RAW + Pressure",
       "desc": "Daily driver: 998.2 Hz, 99.3% 1 ms, 0 drops >5 ms, pressure 1/128, RAW.",
       "file": "p8.b64",
       "crc": 236,
@@ -19,8 +19,18 @@
       "stream_bytes": 134419
     },
     {
+      "key": "g6speed",
+      "title": "g6speed / Raw XY + pressure (beta)",
+      "desc": "Experimental. No temporal smoothing. Jitter varies by position.",
+      "file": "g6speed.b64",
+      "crc": 58534,
+      "crc_hex": "0xE4A6",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
       "key": "p9",
-      "title": "p9 \u2014 1000 Hz Pure-OSU",
+      "title": "p9 — 1000 Hz Pure-OSU",
       "desc": "Pure osu: 1000.2 Hz, 99.5% 1 ms, 0 drops >5 ms, pressure on demand, RAW.",
       "file": "p9.b64",
       "crc": 47200,
@@ -30,8 +40,8 @@
     },
     {
       "key": "p12",
-      "title": "p12 \u2014 Light Smoothing (experimental)",
-      "desc": "Light EMA \u03b1=32: 988 Hz, frame-to-frame jitter 0.012 mm. Experimental; adds ~8 ms lag.",
+      "title": "p12 — Light Smoothing (experimental)",
+      "desc": "Light EMA α=32: 988 Hz, frame-to-frame jitter 0.012 mm. Experimental; adds ~8 ms lag.",
       "file": "p12.b64",
       "crc": 26546,
       "crc_hex": "0x67B2",
@@ -40,7 +50,7 @@
     },
     {
       "key": "v10",
-      "title": "v10 \u2014 Safe rollback",
+      "title": "v10 — Safe rollback",
       "desc": "Proven 380 Hz baseline, 0 drops.",
       "file": "v10.b64",
       "crc": 55039,
@@ -50,7 +60,7 @@
     },
     {
       "key": "stock",
-      "title": "stock \u2014 Factory firmware",
+      "title": "stock — Factory firmware",
       "desc": "Factory UG901_BPU1006_V11, ~266 Hz. Recovery image.",
       "file": "stock.b64",
       "crc": 53861,
@@ -58,5 +68,6 @@
       "records": 6403,
       "stream_bytes": 134419
     }
-  ]
+  ],
+  "version": "0.5.2"
 }

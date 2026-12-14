@@ -1,0 +1,34 @@
+:root{--color-paper:#0c0d12;--color-surface-1:#14151e;--color-rule:#2b2d39;--color-accent:#a4ffda;--color-focus:#a4ffda;--radius-panel:15px}
+.topbar-inner{height:66px}
+.brand-name{font-size:21px}
+.brand-suffix,.kicker,.steps a{color:var(--color-accent)}
+.brand:before{content:"";align-self:center;width:23px;height:23px;margin-right:6px;background:var(--color-accent);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.app-header{display:block;border:1px solid #39374d;border-radius:20px;padding:36px;background:url(tablet.svg) right 3% center/43% auto no-repeat,radial-gradient(ellipse at 85% 25%,#423960,transparent 65%),#171823}
+.app-heading{max-width:54%}
+.kicker{font:600 12px monospace;letter-spacing:.09em;margin-bottom:18px}
+.app-heading h1{font-size:clamp(29px,3vw,42px);overflow-wrap:anywhere}
+.app-heading p{color:#c3c3d4;max-width:41ch}
+.app-header-actions{margin-top:22px}
+.btn.btn-primary{background:#a4ffda;color:#0b1814;border-color:transparent;border-radius:9px}
+.btn.btn-primary:hover{background:#cdfbe9}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.steps details{background:var(--color-surface-1);border:1px solid var(--color-rule);border-radius:14px;padding:16px 20px;min-width:0}
+.steps summary{cursor:pointer;font-weight:600;font-size:15px}
+.steps summary::marker{color:#a4ffda}
+.steps p{color:#c3c3d4;font-size:14px;line-height:1.6;margin:12px 0}
+.steps code{font-size:12px;overflow-wrap:anywhere}
+.panel-stack{margin-top:16px}
+@media(max-width:700px){
+.steps{grid-template-columns:1fr;gap:10px}
+.app-heading{max-width:100%}
+.app-header{padding:22px;background-size:0,cover}
+.app-header-actions{width:100%}
+.topbar-inner{height:56px}
+.brand-name{font-size:16px}
+.brand:before{width:16px;height:16px;margin-right:1px}
+}
+#winStart{max-width:46ch;margin-bottom:14px}
+#winStart p{margin:10px 0;color:#c3c3d4;font-size:13px}
+.app-header-actions:has(#winStart:not([hidden])){display:block;max-width:52%}
+#winStart:not([hidden]) + .connect-btn{background:transparent;color:#eee;border-color:#757384}
+@media(max-width:700px){.app-header-actions:has(#winStart:not([hidden])){max-width:none}}

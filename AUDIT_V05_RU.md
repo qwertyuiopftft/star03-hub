@@ -1,3 +1,5 @@
+> Historical lab notes. For current instructions see [README_RU.md](README_RU.md).
+
 # Star03-OSU-CFW v0.5 — аудит под 6 звёзд
 
 Дата: 2026-12-10  

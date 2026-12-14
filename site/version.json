@@ -1,23 +1,11 @@
 {
-  "version": "0.5.1",
-  "date": "2026-12-11",
+  "version": "0.5.2",
+  "date": "2026-12-14",
   "url": "",
   "repo": "",
   "notes": {
-    "en": [
-      "Windows native flasher v0.5.1: fixed the DEVID read timeout.",
-      "Windows: the site disables WebUSB bootloader entry and walks through the native flash.bat instead.",
-      "Firmware p8, p9 and p12 are unchanged."
-    ],
-    "ru": [
-      "Нативный Windows-флешер v0.5.1: исправлен таймаут чтения DEVID.",
-      "Windows: сайт больше не предлагает вход в DFU через WebUSB; гайд ведёт через нативный flash.bat.",
-      "Прошивки p8, p9 и p12 не менялись."
-    ],
-    "zh": [
-      "Windows 原生刷写器 v0.5.1：修复 DEVID 读取超时。",
-      "Windows：网站不再提供 WebUSB 进入 DFU，指南改为使用原生 flash.bat。",
-      "p8、p9、p12 固件未变。"
-    ]
+    "en": ["Windows has a new desktop launcher. Hardware testing is pending.", "The browser checks the image and chip ID before erasing.", "Added g6speed as an experimental profile."],
+    "ru": ["Новый загрузчик для Windows пока ждёт проверки на устройстве.", "Сайт проверяет образ и код чипа перед стиранием.", "Добавлен экспериментальный профиль g6speed."],
+    "zh": ["新版 Windows 桌面刷写器尚待实机验证。", "擦除前检查固件和芯片编号。", "新增实验性 g6speed 配置。"]
   }
 }

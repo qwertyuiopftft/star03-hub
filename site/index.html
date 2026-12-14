@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#09090b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Cpath d='M20 42c8-2 12-8 14-18 6 10 6 18 0 24-6 6-14 2-14-6Z' fill='%23e4e4e7'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="hub.css" />
 </head>
 <body>
   <div class="app">
@@ -37,11 +38,11 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             </button>
             <div class="download-menu" id="downloadMenu" role="menu" hidden>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download>
                 <span class="download-os">Windows</span>
                 <span class="download-meta" data-i18n="modal.winMeta">ZIP, Python 3.8+</span>
               </a>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.1-linux.tar.gz" download>
+              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.2-linux.tar.gz" download>
                 <span class="download-os">Linux</span>
                 <span class="download-meta" data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</span>
               </a>
@@ -62,7 +63,7 @@
 
     <div class="update-banner" id="updateBanner" role="status" hidden>
       <div class="container update-inner">
-        <span class="update-text"><strong id="updateVersion">v0.5.1</strong> <span data-i18n="update.available">is available</span></span>
+        <span class="update-text"><strong id="updateVersion">v0.5.2</strong> <span data-i18n="update.available">is available</span></span>
         <button class="update-action" id="updateDetails" type="button" data-i18n="update.whatsNew">What’s new</button>
         <button class="update-close" id="updateClose" type="button" data-i18n-aria-label="update.close" aria-label="Dismiss">×</button>
       </div>
@@ -71,10 +72,12 @@
     <main class="container app-main" id="deviceCard" data-mode="empty">
       <section class="app-header">
         <div class="app-heading">
+          <div class="kicker">STAR 03 V2　/　M708 V2</div>
           <h1 id="cardTitle" data-i18n="empty.title">Tablet not connected</h1>
           <p id="cardText" data-i18n="empty.body">XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.</p>
         </div>
         <div class="app-header-actions">
+          <div id="winStart" hidden><a class="btn btn-primary" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download data-i18n="hub.win"></a><p data-i18n="hub.setup"></p></div>
           <button class="btn btn-primary connect-btn" id="connectBtn" type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7V3m6 4V3M8 7h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V7Zm4 11v3"/></svg>
             Connect device
@@ -91,6 +94,7 @@
         <button class="success-close" id="successClose" type="button" data-i18n-aria-label="success.close" aria-label="Dismiss notification">×</button>
       </div>
 
+      <div class="steps"><details><summary>01　<span data-i18n="hub.revision">Hardware check</span></summary><p data-i18n="hub.check"></p><code>UG901_BPU1006 · DEVID 0x26A02053</code></details><details><summary>02　OpenTabletDriver</summary><p data-i18n="hub.driver"></p><a href="https://opentabletdriver.net/" target="_blank" rel="noopener">OpenTabletDriver ↗</a></details></div>
       <div class="panel-stack">
         <section class="panel" aria-labelledby="devicePanelTitle">
           <header class="panel-head">
@@ -121,7 +125,7 @@
               <p class="runtime-hint" id="runtimeHint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
               <div class="runtime-windows" id="runtimeWindows" hidden>
                 <p class="runtime-hint" data-i18n="runtime.winNote">WebUSB cannot switch this HID tablet to DFU on Windows. Download the native flasher: flash.bat enters DFU and flashes the firmware by itself.</p>
-                <a class="btn btn-ghost runtime-windows-btn" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download data-i18n="runtime.winDownload">Download Windows flasher</a>
+                <a class="btn btn-ghost runtime-windows-btn" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download data-i18n="runtime.winDownload">Download Windows flasher</a>
               </div>
             </div>
           </div>
@@ -159,7 +163,7 @@
         </div>
         <div class="site-meta">
           <button class="version-btn" id="changelogBtn" type="button" aria-haspopup="dialog">
-            <span class="version-tag" id="versionLabel">v0.5.1</span>
+            <span class="version-tag" id="versionLabel">v0.5.2</span>
             <span data-i18n="changelog.open">What’s new</span>
           </button>
           <a class="site-link" id="repoLink" href="#" target="_blank" rel="noopener" hidden data-i18n="repo.source">Source on GitHub</a>
@@ -194,10 +198,10 @@
       <h2 id="modalTitle" data-i18n="modal.title">Native flasher</h2>
       <p class="modal-sub" data-i18n="modal.sub">For systems where WebUSB cannot switch the tablet to DFU.</p>
       <div class="modal-links">
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.1-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
+        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
       </div>
       <div class="modal-note" data-i18n-html="modal.browserNote">
         <strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.
@@ -212,7 +216,7 @@
     <div class="modal changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
       <button class="modal-close" id="changelogClose" type="button" data-i18n-aria-label="modal.close">×</button>
       <h2 id="changelogTitle" data-i18n="changelog.title">What’s new</h2>
-      <p class="changelog-meta"><span id="changelogVersion">v0.5.1</span><span id="changelogDate"></span></p>
+      <p class="changelog-meta"><span id="changelogVersion">v0.5.2</span><span id="changelogDate"></span></p>
       <ul class="changelog-list" id="changelogList"></ul>
       <a class="changelog-link" id="changelogLink" href="#" target="_blank" rel="noopener" hidden data-i18n="changelog.release">Open release</a>
     </div>
@@ -232,9 +236,9 @@
       <div class="guide-panel" data-guide-panel="win" role="tabpanel">
         <ol class="guide-list">
           <li data-i18n="guide.win1">Install Python 3.8+ (enable “Add Python to PATH”), download the Windows archive and extract it.</li>
-          <li data-i18n="guide.win2">Run flash.bat and choose 1) Check tablet / hardware revision.</li>
-          <li data-i18n="guide.win3">Then choose 2) Flash recommended p8. The flasher switches the tablet to DFU and back automatically.</li>
-          <li data-i18n="guide.win4">If it asks “Continue without the DEVID check?”, answer y.</li>
+          <li data-i18n="guide.win2">Run flash.bat and click Check tablet.</li>
+          <li data-i18n="guide.win3">Select p8 for raw input with pressure. Lift the pen before checking.</li>
+          <li data-i18n="guide.win4">Stop if the revision cannot be verified.</li>
           <li data-i18n="guide.win5">The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.</li>
         </ol>
       </div>
@@ -242,16 +246,14 @@
       <div class="guide-panel" data-guide-panel="linux" role="tabpanel" hidden>
         <ol class="guide-list">
           <li data-i18n="guide.linux1">Open this page in Chrome or Chromium (HTTPS or localhost).</li>
-          <li data-i18n="guide.linux2">Run the command below once. It grants your user access to the tablet, Wacom and XP-Pen HID devices.</li>
+          <li data-i18n="guide.linux2">Run the command below once. It grants your user access to the tablet and its bootloader.</li>
           <li data-i18n="guide.linux3">Replug the tablet and reload the page.</li>
           <li data-i18n="guide.linux4">Stop OpenTabletDriver while flashing; start it again afterwards.</li>
         </ol>
         <button class="guide-copy" id="guideCopy" type="button" data-i18n="guide.copy">Copy command</button>
         <pre class="guide-code"><code id="guideUdev">printf '%s\n' \
-  'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28bd", TAG+="uaccess"' \
-  'SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="28bd", TAG+="uaccess"' \
-  'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="056a", TAG+="uaccess"' \
-  'SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0ac3", ATTR{idProduct}=="ff0f", TAG+="uaccess"' \
+  'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28bd", ATTRS{idProduct}=="0907|1227", TAG+="uaccess"' \
+  'SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="28bd", ATTR{idProduct}=="0907|1227", TAG+="uaccess"' \
   | sudo tee /etc/udev/rules.d/70-star03-browser.rules >/dev/null
 sudo udevadm control --reload-rules</code></pre>
         <p class="guide-note" data-i18n="guide.linuxNote">The rule is written to /etc/udev/rules.d/70-star03-browser.rules. If you already have a 70-wacom-browser.rules, you can append these lines to it instead.</p>
@@ -263,6 +265,6 @@ sudo udevadm control --reload-rules</code></pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=47"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-Star03 OSU CFW flasher v0.5.1
+Star03 OSU CFW flasher v0.5.2
 =====================
 
 Target:
@@ -7,7 +7,7 @@ Target:
   USB runtime:     28BD:0907
   USB DFU:         28BD:1227
   Factory firmware: UG901_BPU1006_V11
-  Active area:     50794 x 30474 (54.0 x 30.375 mm)
+  Active area:     50794 x 30474
 
 Recommended profile:
   p8  CRC 0x00EC  SHA256 7195b78419621b1c2e0a340902f7a66b1a99e54e347e45f8c8ee2f859eab51af
@@ -26,12 +26,10 @@ Rollback:
   stock SHA256 bf9f719ce3fec30a2fb2917e21a94f55271ddeb4c4db26f16ee6fdad1d122e9e
 
 Flasher:
-  star03_flasher.py v0.5.1
+  star03_flasher.py v0.5.2
   Bundled xppen-tools release: NiceAesth/xppen-tools-builds "tip"
   Linux x64 SHA256:   65326b8a84fb9efbf2cf37bdaf878fcee0193d54a4394e0316f2255226a82899
   Windows x64 SHA256: db6ccaeaae0527aeb9c1e14e9066e3f3bb7e8135f940ba0f0924ad3f3ccba672
   macOS univ SHA256:  0465294871f6122fafe1f3c3f02507961d59b761a6adb22ea9bd203be0d74904
 
-Build source:
-  ~/osu-coach/tools/star03-cfw (v0.5.1)
-  MEASUREMENTS / NOTES: HANDOFF_RU.md, AUDIT_V05_RU.md, HARDWARE_MAP.md
+g6speed (beta) CRC 0xE4A6 SHA256 3fe2ece06b2deb0e126dca7fe0b0988b4cb704285aa1f910e2c21b4038d19b78

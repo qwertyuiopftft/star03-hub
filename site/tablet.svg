@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs>
+<linearGradient id="body" x2=".3" y2="1"><stop stop-color="#484857"/><stop offset=".45" stop-color="#282835"/><stop offset="1" stop-color="#13131e"/></linearGradient>
+<linearGradient id="pen"><stop stop-color="#11111b"/><stop offset=".38" stop-color="#666678"/><stop offset=".7" stop-color="#333341"/><stop offset="1" stop-color="#090911"/></linearGradient>
+<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".78" fill="#bab5e3" opacity=".4"/></pattern>
+<g id="keys" fill="url(#body)" stroke="#12121c"><rect width="30" height="14" rx="3"/><rect y="19" width="30" height="14" rx="3"/><rect y="38" width="30" height="14" rx="3"/><rect y="57" width="30" height="14" rx="3"/></g>
+</defs>
+<g transform="translate(22 56) rotate(-7 180 110) skewX(6)">
+<rect width="370" height="217" rx="14" fill="#080811" stroke="#706b89"/>
+<rect width="370" height="210" rx="13" fill="url(#body)" stroke="#9e9caf"/>
+<rect x="13" y="15" width="46" height="180" rx="6" fill="#181824"/>
+<use href="#keys" x="21" y="23"/><use href="#keys" x="21" y="116"/>
+<path stroke="#acffdb" stroke-width="3" d="M27 105h18"/>
+<rect x="82" y="25" width="262" height="160" fill="url(#dots)"/>
+<path stroke="#d8d5eb" fill="none" d="M82 39V25h14m234 0h14v14M82 171v14h14m234 0h14v-14"/>
+<path d="M115 134 C190 42 262 30 193 109 S161 172 238 114 Q298 70 282 101 L263 131 Q279 118 303 119" fill="none" stroke="#adffdc" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="translate(446 14) rotate(31)">
+<rect width="17" height="224" rx="8" fill="url(#pen)" stroke="#77768d"/>
+<path d="M0 216h17l-7 24H7Z" fill="url(#pen)"/><path stroke="#ddd" stroke-width="2" d="M8 239v5"/>
+<rect x="5" y="134" width="7" height="42" rx="3" fill="#151520"/><path stroke="#acffdb" stroke-width="3" d="M0 28h17"/>
+</g></svg>

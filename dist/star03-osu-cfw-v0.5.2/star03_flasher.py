@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Star03 OSU CFW Flasher v0.5.1
+Star03 OSU CFW Flasher v0.5.2
 
 Safe, guided flasher for the XP-Pen Star 03 v2 / UGEE M708 V2 family
 (PIC32MX230F128H, USB 28BD:0907, firmware UG901_BPU1006_V11).
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 APP = "Star03 OSU CFW Flasher"
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 ROOT = Path(__file__).resolve().parent
 FIRMWARE_DIR = ROOT / "firmware"
 BIN_DIR = ROOT / "bin"
@@ -131,6 +131,7 @@ def run_tool(args, input_text=None, timeout=120, check=False):
         input=input_text,
         capture_output=True,
         text=True,
+        encoding="utf-8", errors="replace",
         timeout=timeout,
         check=check,
     )
@@ -152,6 +153,7 @@ def run_stream(args, timeout=120, input_text=None, echo=True, stop_condition=Non
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
+        encoding="utf-8", errors="replace",
         bufsize=1,
     )
     q = queue.Queue()
@@ -218,20 +220,6 @@ def enter_dfu(timeout=30, wait=15, message="Entering DFU bootloader..."):
     return wait_for_state("dfu", wait)
 
 
-def confirm_skip_devid() -> bool:
-    """Windows xppen-tools can stall on the slow dump-based DEVID read."""
-    warn("Windows xppen-tools can time out while reading DEVID through the slow bootloader dump.")
-    warn("Runtime firmware and USB IDs already match the Star 03 v2.")
-    if not sys.stdin.isatty():
-        return False
-    try:
-        answer = input("Continue without the DEVID check? The bootloader will still verify the firmware CRC. [y/N] ")
-    except KeyboardInterrupt:
-        return False
-    return answer.strip().lower() in ("y", "yes")
-
-
-# --------------------------------------------------------------------------
 # device detection / read-only info
 # --------------------------------------------------------------------------
 
@@ -294,6 +282,15 @@ def read_devid() -> int | None:
     devid = None
     tmp = Path(tempfile.mkdtemp(prefix="star03-rev-"))
     try:
+        if platform.system() == "Windows":
+            # Read only the four DEVID bytes. A redirected full dump can buffer
+            # its header until after our timeout on Windows.
+            dest = tmp / "devid.bin"
+            result = run_tool(["read", "0xBF80F220", "4", "--pid", BOOT_PID,
+                               "--unsafe-memory", "-o", str(dest)], timeout=35)
+            if result.returncode or not dest.is_file() or dest.stat().st_size != 4:
+                raise RuntimeError("DEVID read failed. " + combined_output(result)[-500:])
+            return int.from_bytes(dest.read_bytes(), "little")
         out, _, _ = run_stream(
             ["dump", str(tmp), "--pid", BOOT_PID, "--force"],
             timeout=15,
@@ -361,14 +358,14 @@ def check_device(force: bool = False, want_devid: bool = True) -> dict:
         info("Reading MCU DEVID (read-only, no flash writes)...")
         try:
             devid = read_devid()
+            if devid is None:
+                raise RuntimeError("No MCU identifier returned.")
         except Exception as exc:
             warn(f"Could not read DEVID: {exc}")
             if force:
                 warn("Continuing without the DEVID check because --force was used.")
-            elif platform.system() == "Windows" and confirm_skip_devid():
-                warn("Continuing without the DEVID check; the bootloader will still verify the firmware CRC.")
             else:
-                raise RuntimeError("Revision check failed. Re-run with --force only at your own risk.")
+                raise RuntimeError("Revision check failed. Close tablet drivers and retry with a direct USB connection.")
         if devid is not None:
             ok(f"PIC32 DEVID: 0x{devid:08X}")
             if devid != TARGET_DEVID:
@@ -503,7 +500,7 @@ def flash_profile(key: str, yes: bool = False, force: bool = False, dry_run: boo
     print("=" * 72)
     print()
     warn("This writes the application firmware only.")
-    warn("Bootloader 0x9D000000..0x9D005FFF and calibration 0x9D01E000..0x9D01EFFF are NOT touched.")
+    warn("Bootloader 0x9D000000..0x9D005FFF and the separate calibration page are NOT touched.")
     print()
 
     check_device(force=force, want_devid=True)
@@ -548,7 +545,7 @@ def flash_profile(key: str, yes: bool = False, force: bool = False, dry_run: boo
         print()
 
         verified = ("Firmware CRC verified" in out) or ("CRC verified" in out and "FINALIZE" in out)
-        if not verified:
+        if stopped or rc != 0 or not verified:
             warn("Could not confirm 'Firmware CRC verified' in the output.")
             warn("Do NOT unplug the tablet. Re-run the flasher or use xppen-tools update manually.")
             return 2
@@ -708,8 +705,8 @@ def main(argv=None) -> int:
     sub.add_parser("list", help="List firmware profiles")
     sub.add_parser("check", help="Detect tablet and check MCU revision (read-only)")
 
-    p_flash = sub.add_parser("flash", help="Flash a profile: p8, p9, p12, v10, stock")
-    p_flash.add_argument("profile", choices=["p8", "p9", "p12", "v10", "stock"])
+    p_flash = sub.add_parser("flash", help="Flash a profile: g6speed, p8, p9, p12, v10, stock")
+    p_flash.add_argument("profile", choices=["g6speed", "p8", "p9", "p12", "v10", "stock"])
     p_flash.add_argument("--yes", action="store_true", help="Skip the 'pen is away' confirmation")
     p_flash.add_argument("--force", action="store_true", help="Allow an unsupported DEVID / firmware string")
     p_flash.add_argument("--dry-run", action="store_true", help="Check compatibility only; do not write")

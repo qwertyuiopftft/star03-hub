@@ -17,7 +17,7 @@
   const USB_LANG_EN = 0x0409;
   const SUCCESS_HIDE_MS = 8000;
   const SUCCESS_HIDE_PENDING_MS = 15000;
-  const APP_VERSION = "0.5.1";
+  const APP_VERSION = "0.5.2";
   const VERSION_POLL_MS = 5 * 60 * 1000;
   // WebUSB cannot claim the tablet's HID interfaces on Windows, so the
   // browser-side DFU entry only works on Linux. Windows users get the native
@@ -28,6 +28,12 @@
 
   const TRANSLATIONS = {
     en: {
+      "hub.revision": "Hardware check",
+      "hub.check": "Model names alone cannot identify the board. Keep the pen 5 cm away. Stop if the chip ID does not match.",
+      "hub.driver": "Close the driver before updating. Restart it when the tablet reconnects. Keep your area and rotation. Disable filters to test raw input.",
+      "hub.win": "Download for Windows · beta",
+      "hub.setup": "Extract the ZIP, then run flash.bat. Python 3.8+ with Tk is required.",
+      "hub.stop": "Check the revision first. Stop if the ID is missing or different.",
       "page.title": "Star03 HUB: Web Flasher",
       "top.download": "Download for platform",
       "top.language": "Language",
@@ -117,12 +123,12 @@
       "guide.windows": "Windows",
       "guide.linux": "Linux",
       "guide.win1": "Install Python 3.8+ (enable “Add Python to PATH”), download the Windows archive and extract it.",
-      "guide.win2": "Run flash.bat and choose 1) Check tablet / hardware revision.",
-      "guide.win3": "Then choose 2) Flash recommended p8. The flasher switches the tablet to DFU and back automatically.",
-      "guide.win4": "If it asks “Continue without the DEVID check?”, answer y.",
+      "guide.win2": "Lift the pen 5 cm away. Run flash.bat and click Check tablet.",
+      "guide.win3": "Select p8 for raw input with pressure. Confirm only after lifting the pen.",
+      "guide.win4": "Check the revision first. Stop if the ID is missing or different.",
       "guide.win5": "The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.",
       "guide.linux1": "Open the hosted page in Chrome or Chromium over HTTPS.",
-      "guide.linux2": "Run the command below once. It grants your user access to the tablet, Wacom and XP-Pen HID devices.",
+      "guide.linux2": "Run the command below once. It grants your user access to the tablet and its bootloader.",
       "guide.linux3": "Replug the tablet and reload the page.",
       "guide.linux4": "Stop OpenTabletDriver while flashing; start it again afterwards.",
       "guide.copy": "Copy command",
@@ -174,6 +180,12 @@
       "error.firmwareTruncated": "Firmware file is truncated.",
     },
     ru: {
+      "hub.revision": "Проверка ревизии",
+      "hub.check": "По названию модели нельзя определить плату. Уберите перо минимум на 5 см. Если код чипа отличается, остановитесь.",
+      "hub.driver": "Перед прошивкой закройте драйвер. Когда планшет снова подключится, запустите его. Сохраните свою область и поворот. Для проверки отключите фильтры.",
+      "hub.win": "Скачать для Windows · бета",
+      "hub.setup": "Распакуйте ZIP и запустите flash.bat. Нужен Python 3.8+ с Tk.",
+      "hub.stop": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
       "page.title": "Star03 HUB: веб-прошивальщик",
       "top.download": "Скачать для платформы",
       "top.language": "Язык",
@@ -263,12 +275,12 @@
       "guide.windows": "Windows",
       "guide.linux": "Linux",
       "guide.win1": "Установите Python 3.8+ (включите «Add Python to PATH»), скачайте Windows-архив и распакуйте его.",
-      "guide.win2": "Запустите flash.bat и выберите 1) Check tablet / hardware revision.",
-      "guide.win3": "Затем выберите 2) Flash recommended p8 — флешер сам переведёт планшет в DFU и вернёт обратно.",
-      "guide.win4": "Если появится вопрос «Continue without the DEVID check?», ответьте y.",
+      "guide.win2": "Уберите перо на 5 см. Запустите flash.bat и нажмите Check tablet.",
+      "guide.win3": "Выберите p8 для работы с нажатием без сглаживания. Перед подтверждением уберите перо.",
+      "guide.win4": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
       "guide.win5": "Вход в DFU через WebUSB на Windows не работает. После ручного xppen-tools.exe dfu --runtime-pid 0907 можно нажать «Уже в загрузчике (DFU)» на этой странице.",
       "guide.linux1": "Откройте сайт в Chrome или Chromium по HTTPS.",
-      "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету, Wacom и XP-Pen HID.",
+      "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету и загрузчику.",
       "guide.linux3": "Переподключите планшет и обновите страницу.",
       "guide.linux4": "Остановите OpenTabletDriver на время прошивки; после — запустите снова.",
       "guide.copy": "Скопировать команду",
@@ -320,6 +332,12 @@
       "error.firmwareTruncated": "Файл прошивки обрезан.",
     },
     zh: {
+      "hub.revision": "硬件检查",
+      "hub.check": "仅凭型号无法确认硬件版本。请将笔移离数位板至少 5 厘米。芯片编号不符时请停止。",
+      "hub.driver": "更新前关闭驱动程序，设备重新连接后再启动。保留工作区域和旋转设置，测试原始输入时关闭滤波器。",
+      "hub.win": "下载 Windows 测试版",
+      "hub.setup": "解压 ZIP 后运行 flash.bat。需要 Python 3.8+ 和 Tk。",
+      "hub.stop": "请先检查硬件版本。无法读取或编号不符时请停止。",
       "page.title": "Star03 HUB：网页刷写器",
       "top.download": "选择下载平台",
       "top.language": "语言",
@@ -409,12 +427,12 @@
       "guide.windows": "Windows",
       "guide.linux": "Linux",
       "guide.win1": "安装 Python 3.8+（勾选“Add Python to PATH”），下载 Windows 压缩包并解压。",
-      "guide.win2": "运行 flash.bat，选择 1) Check tablet / hardware revision。",
-      "guide.win3": "然后选择 2) Flash recommended p8，刷写器会自动进入 DFU 并完成刷写。",
-      "guide.win4": "如果询问 “Continue without the DEVID check?”，请输入 y。",
+      "guide.win2": "将笔移开 5 厘米，运行 flash.bat 并点击 Check tablet。",
+      "guide.win3": "选择 p8 以使用带压感的原始输入。移开笔后再确认。",
+      "guide.win4": "请先检查硬件版本。无法读取或编号不符时请停止。",
       "guide.win5": "Windows 上无法通过 WebUSB 进入 DFU。手动运行 xppen-tools.exe dfu --runtime-pid 0907 后，仍可点击本页的“已在 DFU 中”。",
       "guide.linux1": "在 Chrome 或 Chromium 中通过 HTTPS 打开网站。",
-      "guide.linux2": "执行下面的命令一次。它会为当前用户开放平板、Wacom 和 XP-Pen HID 设备访问权限。",
+      "guide.linux2": "执行下面的命令一次。它会为当前用户开放数位板和引导程序访问权限。",
       "guide.linux3": "重新插拔平板并刷新页面。",
       "guide.linux4": "刷写时请停止 OpenTabletDriver，完成后再启动。",
       "guide.copy": "复制命令",
@@ -664,7 +682,7 @@
         <span class="profile-top">
           <span class="profile-key">${parts.key}</span>
           <span class="profile-title">${parts.name}</span>
-          ${p.key === "p8" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : p.key === "p12" ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
+          ${p.key === "p8" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : ["g6speed","p12"].includes(p.key) ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
         </span>
         <span class="profile-meta">CRC ${p.crc_hex || "n/a"}</span>
       `;
@@ -769,6 +787,8 @@
   function render() {
     if (!ui.card) return;
     ui.card.dataset.mode = state.mode;
+    document.getElementById("winStart").hidden = !IS_WINDOWS || state.busy ||
+      !["empty", "unsupported", "error"].includes(state.mode);
     const connected = state.mode === "runtime" || state.mode === "dfu" || state.mode === "flashing";
     const browserReady = hidSupported && window.isSecureContext;
     const showFlash = state.mode === "dfu" || state.mode === "flashing" || (state.mode === "error" && state.transport);
@@ -1090,6 +1110,40 @@
       pos += total;
     }
     return records;
+  }
+
+  // Validate every Intel HEX record before any erase request.
+  function validateImage(records, profile) {
+    const image = new Uint8Array(APP_SIZE);
+    let high = -1, written = 0, eof = false;
+    const bad = () => { throw new Error(t("error.firmwareTruncated")); };
+    for (const r of records) {
+      const address = r[1] * 256 + r[2];
+      if (eof || (r.reduce((a,b) => a+b, 0) & 255)) bad();
+      if (r[3] === 4 && !address && r[0] === 2) {
+        high = (r[4] * 256 + r[5]) * 65536;
+      } else if (r[3] === 0 && high + address === APP_BASE - 0x80000000 + written &&
+                 r[0] === 16 && written + 16 <= APP_SIZE) {
+        image.set(r.subarray(4,20),written);
+        written += 16;
+      } else if (r[3] === 1 && !address && !r[0]) eof = true;
+      else bad();
+    }
+    if (!eof || written !== APP_SIZE || crc16(image) !== profile.crc) bad();
+  }
+
+  async function checkChip(transport) {
+    // READ_CRC of each single byte uniquely identifies the expected value.
+    const id = [0x53, 0x20, 0xa0, 0x26];
+    for (let i=0; i<id.length; i++) {
+      const query = new Uint8Array(8);
+      writeU32LE(query, 0, 0xbf80f220 + i);
+      writeU32LE(query, 4, 1);
+      const r = await transport.transact(4, query, 6000);
+      if (r.length < 2 || (r[0] | (r[1]<<8)) !== crc16([id[i]]))
+        throw new Error(t("hub.stop"));
+    }
+    logLine("DEVID 0x26A02053 · PIC32MX230F128H");
   }
 
   function packRecords(records, maxBytes = CHUNK) {
@@ -1632,6 +1686,7 @@
     try {
       const records = await loadFirmware(profile);
       const hexRecords = splitRecords(records);
+      validateImage(hexRecords, profile);
       const chunks = packRecords(hexRecords);
       logLine(t("log.loaded", { bytes: records.length, records: hexRecords.length, frames: chunks.length }));
 
@@ -1639,6 +1694,7 @@
       const boot = await state.transport.transact(0x01, new Uint8Array(0), 6000);
       logLine(t("log.bootStatus", { value: hex(boot) }));
 
+      await checkChip(state.transport);
       logLine(t("log.erase"));
       await state.transport.transact(0x02, new Uint8Array(0), 15000);
       logLine(t("log.eraseOk"));

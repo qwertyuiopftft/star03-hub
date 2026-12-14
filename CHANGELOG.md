@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 · 2026-12-14
+
+- Windows opens a desktop launcher and reads the four chip ID bytes directly. A failed run no longer launches a second copy. Physical Windows testing is pending.
+- The browser validates each image and checks the chip before erasing.
+- Added g6speed as an optional beta. Existing profiles are unchanged.
+
 ## [0.5.1] - 2026-12-11
 
 ### Fixed

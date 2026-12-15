@@ -1,6 +1,6 @@
-![Star03 HUB — XP-Pen Star 03 V2](docs/banner.png)
+![Star03 HUB — XP-Pen Star 03 V2](windows/docs/banner.png)
 
-[Скачать для Windows x64](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Прошить в Linux](https://star03-hub.akmoy44.workers.dev/) · [Видео за 45 секунд](https://star03-hub.akmoy44.workers.dev/#setup-video) · [English](README.md)
+[Скачать для Windows x64](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Скачать HEX для Linux](https://star03-hub.akmoy44.workers.dev/) · [Видео за 45 секунд](https://star03-hub.akmoy44.workers.dev/#setup-video) · [English](README.md)
 
 Я сделал эту прошивку для своего XP-Pen Star 03 V2, чтобы получать координаты пера без сглаживания с частотой около 1000 Гц. В приложении Windows и на сайте доступны одни и те же восемь образов.
 
@@ -13,14 +13,14 @@
 | Система | Что делать |
 | --- | --- |
 | Windows x64 | Запустите EXE, выберите профиль и нажмите **Check tablet**. Сверьте ID чипа и выбранный профиль. Нажмите **Install firmware** и подтвердите запись. |
-| Linux | Откройте сайт в Chromium. Настройте права по инструкции для Linux, нажмите **Подключить устройство** и выберите загрузчик по запросу браузера. Выберите профиль и подтвердите обновление. |
+| Linux | На сайте выберите профиль и нажмите **Скачать HEX**. Запись из браузера отключена из-за ошибок USB после стирания. Для установки нужна совместимая локальная утилита. |
 
 Для бета-версии Windows нужен WinUSB **только на интерфейсе загрузчика 28BD:1227 MI_00**. Сохраните HID-драйверы обычного устройства (`28BD:0907`). Приложение само драйверы не устанавливает. Полный цикл прошивки в Windows ещё предстоит проверить на планшете. Во время диагностики иногда возникала ошибка OUT 31.
 
 <details>
 <summary>Как выглядит приложение Windows</summary>
 
-![Выбор профиля в Star03 HUB](docs/desktop.png)
+![Выбор профиля в Star03 HUB](windows/docs/desktop.png)
 
 </details>
 
@@ -43,4 +43,4 @@
 
 При ошибке проверки чипа остановитесь и сохраните журнал. Если запись уже началась, оставьте планшет подключённым и запишите последний завершённый этап. В [сообщении об ошибке](https://github.com/qwertyuiopftft/star03-hub/issues) укажите ОС, строку прошивки, USB ID и текст ошибки. Удалите серийные номера.
 
-[Исходники для Windows](tools/winusb/) · [Веб-приложение](site/README_RU.md) · [Аппаратная часть](HARDWARE_MAP.md) · [История изменений](CHANGELOG.md)
+[Исходники для Windows](windows/) · [Сайт](site/README_RU.md)

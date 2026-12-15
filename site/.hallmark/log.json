@@ -1,0 +1,24 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "industrial (by request)",
+  "axes": "dark/grotesk-sans/neutral",
+  "hero": "none (app screen)",
+  "nav": "solid top bar",
+  "footer": "flat meta bar",
+  "sections": [
+   "header",
+   "device panel",
+   "firmware panel",
+   "footer"
+  ],
+  "signature": "device state table with mono telemetry",
+  "photos": [],
+  "waived": [],
+  "prompt": "redesign Star03 HUB as a strict dark engineering utility",
+  "date": "2026-12-10"
+ }
+]

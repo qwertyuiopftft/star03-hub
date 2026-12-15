@@ -1,32 +1,5 @@
-# Python
 __pycache__/
 *.pyc
-
-# Generated build and release artifacts
-build/
-dist/*.zip
-dist/*.tar.gz
-star03-web-flasher-site.zip
-star03-web-flasher-site.zip.sha256
-
-# Local snapshots and traces
-.hallmark/
-backup_v*/
-saved_v*/
-traces/
-
-# Generated lab images / result dumps
-lab/*.bin
-lab/*.hex
-lab/results_*.json
-
-# Large duplicate binaries (hex files are the source of truth)
-profiles/*.bin
-
-# Cloudflare / Wrangler
-site-dist/
+/site-dist/
 .wrangler/
-site/.wrangler/
-
-# OS
 .DS_Store

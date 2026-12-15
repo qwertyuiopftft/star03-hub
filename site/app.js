@@ -6,10 +6,7 @@
   const DFU_PID = 0x1227;
   const APP_BASE = 0x9d006000;
   const APP_SIZE = 0x19000;
-  // The resident bootloader accepts at most 11 Intel HEX records per framed
-  // command. All 16-byte data records are 21 bytes, so 231 bytes is the
-  // largest payload the stock updater ever sends.
-  const CHUNK = 231;
+  // The resident bootloader receives unnumbered 64-byte HID reports.
   const REPORT_SIZE = 64;
   // Vendor firmware string descriptor (same source as xppen-tools info).
   // CFW does not rewrite it; profile/CRC identification needs DFU.
@@ -1061,38 +1058,42 @@
       const payload = body.slice(1);
       if (this.pending && this.pending.cmd === cmd) {
         const p = this.pending;
-        this.pending = null;
-        clearTimeout(p.timer);
         p.resolve(payload);
         return;
       }
       logLine(`RX cmd ${cmd}: ${hex(payload)}`);
     }
     async sendFrame(frame) {
-      for (let off = 0; off < frame.length; off += REPORT_SIZE) {
-        const chunk = new Uint8Array(REPORT_SIZE);
-        chunk.set(frame.subarray(off, off + REPORT_SIZE));
-        await this.device.sendReport(0, chunk);
-        await sleep(1);
-      }
+      if (frame.length > REPORT_SIZE) throw new Error("DFU frame exceeds one HID report");
+      const report = new Uint8Array(REPORT_SIZE);
+      report.set(frame);
+      await this.device.sendReport(0, report);
     }
     transact(cmd, payload, timeout = 6000) {
       if (this.pending) return Promise.reject(new Error(t("error.transactionPending")));
-      const body = new Uint8Array(1 + payload.length);
-      body[0] = cmd;
-      body.set(payload, 1);
-      const frame = encodeFrame(body);
+      const frame = encodeFrame(Uint8Array.of(cmd, ...payload));
       return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          this.pending = null;
-          reject(new Error(t("error.timeout", { cmd })));
-        }, timeout);
-        this.pending = { cmd, resolve, reject, timer };
-        this.sendFrame(frame).catch((err) => {
-          clearTimeout(timer);
+        // An input event may precede completion of the corresponding WebHID write.
+        let sent = false, reply;
+        const finish = () => {
+          if (sent && reply && this.pending === request) {
+            clearTimeout(request.timer);
+            this.pending = null;
+            resolve(reply);
+          }
+        };
+        const fail = err => {
+          if (this.pending !== request) return;
+          clearTimeout(request.timer);
           this.pending = null;
           reject(err);
-        });
+        };
+        const request = {
+          cmd, resolve: data => { reply = data; finish(); },
+          timer: setTimeout(() => fail(new Error(t("error.timeout", { cmd }))), timeout)
+        };
+        this.pending = request;
+        this.sendFrame(frame).then(() => { sent = true; finish(); }, fail);
       });
     }
     async finalize() {
@@ -1180,31 +1181,23 @@
     logLine("DEVID 0x26A02053 · PIC32MX230F128H");
   }
 
-  function packRecords(records, maxBytes = CHUNK) {
+  // Plan the whole image before erase. Escaped data and CRC count toward the limit.
+  function packRecords(records) {
     const chunks = [];
-    let current = [];
-    let size = 0;
+    let current = new Uint8Array(0);
     for (const rec of records) {
-      if (size + rec.length > maxBytes && current.length) {
-        chunks.push(concatBytes(current, size));
-        current = [];
-        size = 0;
+      const next = Uint8Array.of(...current, ...rec);
+      if (encodeFrame(Uint8Array.of(3, ...next)).length <= REPORT_SIZE) {
+        current = next;
+        continue;
       }
-      current.push(rec);
-      size += rec.length;
+      if (encodeFrame(Uint8Array.of(3, ...rec)).length > REPORT_SIZE)
+        throw new Error("HEX record exceeds one HID report");
+      if (current.length) chunks.push(current);
+      current = rec;
     }
-    if (current.length) chunks.push(concatBytes(current, size));
+    if (current.length) chunks.push(current);
     return chunks;
-  }
-
-  function concatBytes(parts, total) {
-    const out = new Uint8Array(total);
-    let off = 0;
-    for (const p of parts) {
-      out.set(p, off);
-      off += p.length;
-    }
-    return out;
   }
 
   function writeU32LE(target, offset, value) {
@@ -1732,12 +1725,19 @@
       logLine(t("log.erase"));
       await state.transport.transact(0x02, new Uint8Array(0), 15000);
       logLine(t("log.eraseOk"));
+      await sleep(500);
 
       const total = chunks.length;
       logLine(t("log.programming", { total }));
       for (let n = 1; n <= total; n++) {
         const chunk = chunks[n - 1];
-        await state.transport.transact(0x03, chunk, 15000);
+        try {
+          await state.transport.transact(0x03, chunk, 15000);
+        } catch (err) {
+          // A failed write may have reached the bootloader. Never replay it blindly.
+          throw new Error(t("log.program", { n, total }) + " · " + err.message);
+        }
+        await sleep(10);
         setProgress(Math.round((n / total) * 90));
         if (n === 1 || n % 25 === 0 || n === total) {
           logLine(t("log.program", { n, total }));

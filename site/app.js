@@ -49,10 +49,10 @@
       "unsupported.body.https": "WebHID and WebUSB work only over HTTPS or localhost. Open the secure URL.",
       "connecting.title": "Waiting for device…",
       "connecting.body": "Select the tablet in the Chrome prompt. If it is missing, close OpenTabletDriver or the XP-Pen driver and reconnect USB.",
-      "runtime.title": "Firmware update",
-      "runtime.body": "Enter bootloader mode to change firmware.",
-      "dfu.title": "Ready to flash",
-      "dfu.body": "3-second countdown before writing.",
+      "runtime.title": "Tablet connected",
+      "runtime.body": "Choose an image to download.",
+      "dfu.title": "Bootloader detected",
+      "dfu.body": "Keep USB connected. Use a local tool for recovery.",
       "flashing.title": "Update in progress",
       "flashing.body": "Do not unplug the tablet or close this tab.",
       "done.title": "Update complete",
@@ -79,7 +79,8 @@
       "runtime.winNote": "Use the Windows app to enter bootloader mode.",
       "runtime.winDownload": "Download Windows flasher",
       "flash.profileLabel": "Firmware profile",
-      "flash.update": "Update firmware",
+      "flash.update": "Download HEX",
+      "flash.notice": "Browser flashing is paused after USB write failures. Downloading a verified HEX file does not change the tablet. If an update stopped after erase, keep USB connected and use a local recovery tool.",
       "flash.disconnect": "Disconnect",
       "status.ready": "Ready.",
       "status.bootloaderReady": "HID channel open.",
@@ -126,9 +127,9 @@
       "guide.win3": "Keep the pen at least 5 cm away. Open Star03 Hub, select a profile and click Check tablet.",
       "guide.win4": "Stop if verification fails or the chip ID differs from 0x26A02053.",
       "guide.win5": "Review the profile, click Install firmware and confirm. Keep USB connected and the pen away until restart.",
-      "guide.linux1": "Open the hosted page in Chrome or Chromium over HTTPS.",
-      "guide.linux2": "Run the command below once. It grants your user access to the tablet and its bootloader.",
-      "guide.linux3": "Replug the tablet and reload the page.",
+      "guide.linux1": "Select a profile and download the HEX file.",
+      "guide.linux2": "Use a compatible local updater for installation. Browser writes are disabled.",
+      "guide.linux3": "The permission rule below is optional for device detection.",
       "guide.linux4": "Stop OpenTabletDriver while flashing; start it again afterwards.",
       "guide.copy": "Copy command",
       "guide.copied": "Copied",
@@ -198,10 +199,10 @@
       "unsupported.body.https": "WebHID и WebUSB работают только по HTTPS или на localhost. Откройте защищённый адрес.",
       "connecting.title": "Ожидание устройства…",
       "connecting.body": "Выберите планшет в окне Chrome. Если его нет в списке, закройте OpenTabletDriver или драйвер XP-Pen и переподключите USB.",
-      "runtime.title": "Обновление прошивки",
-      "runtime.body": "Переведите планшет в режим загрузчика, чтобы сменить прошивку.",
-      "dfu.title": "Готов к прошивке",
-      "dfu.body": "Перед записью идёт 3-секундный отсчёт.",
+      "runtime.title": "Планшет подключён",
+      "runtime.body": "Выберите образ для скачивания.",
+      "dfu.title": "Обнаружен загрузчик",
+      "dfu.body": "Оставьте USB подключённым. Используйте локальную утилиту для восстановления.",
       "flashing.title": "Идёт обновление",
       "flashing.body": "Не отключайте планшет и не закрывайте вкладку.",
       "done.title": "Прошивка обновлена",
@@ -228,7 +229,8 @@
       "runtime.winNote": "Для входа в режим загрузчика используйте приложение Windows.",
       "runtime.winDownload": "Скачать флешер для Windows",
       "flash.profileLabel": "Профиль прошивки",
-      "flash.update": "Обновить прошивку",
+      "flash.update": "Скачать HEX",
+      "flash.notice": "Запись из браузера отключена из-за ошибок USB. Скачивание проверенного HEX не меняет прошивку. Если запись прервалась после стирания, оставьте USB подключённым и восстановите планшет локальной утилитой.",
       "flash.disconnect": "Отключить",
       "status.ready": "Готово.",
       "status.bootloaderReady": "HID-канал открыт.",
@@ -275,9 +277,9 @@
       "guide.win3": "Уберите перо на 5 см или дальше. Откройте Star03 Hub, выберите профиль и нажмите Check tablet.",
       "guide.win4": "Остановитесь, если проверка не прошла или ID чипа отличается от 0x26A02053.",
       "guide.win5": "Сверьте профиль, нажмите Install firmware и подтвердите запись. До перезапуска не отключайте USB и не приближайте перо.",
-      "guide.linux1": "Откройте сайт в Chrome или Chromium по HTTPS.",
-      "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету и загрузчику.",
-      "guide.linux3": "Переподключите планшет и обновите страницу.",
+      "guide.linux1": "Выберите профиль и скачайте HEX.",
+      "guide.linux2": "Для записи нужна совместимая локальная утилита. Запись через браузер отключена.",
+      "guide.linux3": "Правило ниже нужно только для обнаружения устройства.",
       "guide.linux4": "Остановите OpenTabletDriver на время прошивки; после — запустите снова.",
       "guide.copy": "Скопировать команду",
       "guide.copied": "Скопировано",
@@ -347,10 +349,10 @@
       "unsupported.body.https": "WebHID 和 WebUSB 仅在 HTTPS 或 localhost 下可用。请打开安全地址。",
       "connecting.title": "正在等待设备…",
       "connecting.body": "请在 Chrome 弹窗中选择平板。如果列表中没有，请关闭 OpenTabletDriver 或 XP-Pen 驱动，然后重新连接 USB。",
-      "runtime.title": "固件更新",
-      "runtime.body": "切换至引导模式以更换固件。",
-      "dfu.title": "可以刷写",
-      "dfu.body": "写入前有 3 秒倒计时。",
+      "runtime.title": "数位板已连接",
+      "runtime.body": "请选择要下载的固件。",
+      "dfu.title": "已检测到引导模式",
+      "dfu.body": "保持 USB 连接，使用本地工具恢复。",
       "flashing.title": "正在更新",
       "flashing.body": "请勿断开平板或关闭此标签页。",
       "done.title": "更新完成",
@@ -377,7 +379,8 @@
       "runtime.winNote": "请使用 Windows 应用进入引导模式。",
       "runtime.winDownload": "下载 Windows 刷写器",
       "flash.profileLabel": "固件配置文件",
-      "flash.update": "更新固件",
+      "flash.update": "下载 HEX",
+      "flash.notice": "因 USB 写入错误，浏览器刷写已暂停。下载已验证的 HEX 文件不会更改设备。若擦除后中断，请保持 USB 连接并使用本地工具恢复。",
       "flash.disconnect": "断开连接",
       "status.ready": "就绪。",
       "status.bootloaderReady": "HID 通道已打开。",
@@ -424,9 +427,9 @@
       "guide.win3": "将笔移开至少 5 厘米。打开 Star03 Hub，选择配置并点击 Check tablet。",
       "guide.win4": "若验证失败或芯片 ID 不是 0x26A02053，请停止。",
       "guide.win5": "确认配置，点击 Install firmware 并确认。重启前不要拔出 USB 或靠近笔。",
-      "guide.linux1": "在 Chrome 或 Chromium 中通过 HTTPS 打开网站。",
-      "guide.linux2": "执行下面的命令一次。它会为当前用户开放数位板和引导程序访问权限。",
-      "guide.linux3": "重新插拔平板并刷新页面。",
+      "guide.linux1": "请选择配置并下载 HEX 文件。",
+      "guide.linux2": "请用兼容的本地工具安装。浏览器写入已禁用。",
+      "guide.linux3": "以下权限规则仅用于检测设备。",
       "guide.linux4": "刷写时请停止 OpenTabletDriver，完成后再启动。",
       "guide.copy": "复制命令",
       "guide.copied": "已复制",
@@ -822,12 +825,12 @@
       !["empty", "unsupported", "error"].includes(state.mode);
     const connected = state.mode === "runtime" || state.mode === "dfu" || state.mode === "flashing";
     const browserReady = hidSupported && window.isSecureContext;
-    const showFlash = state.mode === "dfu" || state.mode === "flashing" || (state.mode === "error" && state.transport);
+    const showFlash = true;
 
-    if (ui.inner) ui.inner.hidden = !browserReady || (state.mode !== "empty" && state.mode !== "connecting");
+    if (ui.inner) ui.inner.hidden = true;
     if (ui.info) ui.info.hidden = false;
-    if (ui.runtime) ui.runtime.hidden = state.mode !== "runtime";
-    if (ui.enterDfuBtn) ui.enterDfuBtn.hidden = IS_WINDOWS;
+    if (ui.runtime) ui.runtime.hidden = true;
+    if (ui.enterDfuBtn) ui.enterDfuBtn.hidden = true;
     if (ui.runtimeHint) ui.runtimeHint.hidden = IS_WINDOWS;
     if (ui.runtimeWindows) ui.runtimeWindows.hidden = !IS_WINDOWS;
     if (ui.flashPanel) ui.flashPanel.hidden = !showFlash;
@@ -843,10 +846,8 @@
             : t("connect.device");
       ui.connectBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7V3m6 4V3M8 7h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V7Zm4 11v3"/></svg> ${label}`;
     }
-    if (ui.flashBtn) {
-      const canFlash = state.mode === "dfu" || (state.mode === "error" && !!state.transport);
-      ui.flashBtn.disabled = state.busy || !canFlash;
-    }
+    if (ui.flashBtn) ui.flashBtn.disabled = state.busy;
+    if (ui.disconnectBtn) ui.disconnectBtn.hidden = !connected;
     if (ui.disconnectBtn) ui.disconnectBtn.disabled = state.busy || state.mode === "flashing";
     if (ui.enterDfuBtn) ui.enterDfuBtn.disabled = state.busy;
     if (ui.connectDfuBtn) ui.connectDfuBtn.disabled = state.busy;
@@ -1511,286 +1512,27 @@
     }
   }
 
-  async function enterBootloader() {
-    if (IS_WINDOWS) {
-      toast(t("toast.windowsDfuUnsupported"), true);
-      showNativeModal();
-      return;
-    }
-    if (!state.device || state.device.productId !== RUNTIME_PID) return;
-    if (!usbSupported) {
-      showNativeModal();
-      toast(t("toast.usbUnavailable"), true);
-      return;
-    }
-    if (state.busy) return;
-    state.userDisconnected = false;
-    resetSuccess();
-    state.awaitingDfu = false;
-    cancelAutoConnect();
-    state.busy = true;
-    setMode("connecting");
-    let usb = null;
-    try {
-      await closeCurrent();
-      usb = await knownUsbDevice(RUNTIME_PID);
-      if (!usb) {
-        try {
-          usb = await navigator.usb.requestDevice({
-            filters: [{ vendorId: VENDOR_ID, productId: RUNTIME_PID }],
-          });
-        } catch (err) {
-          if (err && err.name === "NotFoundError") {
-            setMode("empty");
-            toast(t("toast.noTablet"));
-            return;
-          }
-          throw err;
-        }
-      }
-      if (!usb) {
-        setMode("empty");
-        return;
-      }
-      try {
-        await usb.open();
-      } catch (err) {
-        throw new Error(t("error.webusbOpen", { message: err.message || err }));
-      }
-      try {
-        await usb.selectConfiguration(1);
-      } catch (_) {
-        // Some platforms already select the only configuration.
-      }
-
-      // The magic string-descriptor request reboots the tablet into its
-      // resident DFU bootloader. It normally never completes: the device
-      // detaches from the bus while the control transfer is in flight.
-      const transfer = usb
-        .controlTransferIn(
-          {
-            requestType: "standard",
-            recipient: "device",
-            request: 6,
-            value: 0x03c8,
-            index: 0x0409,
-          },
-          12
-        )
-        .catch(() => null);
-      await Promise.race([transfer, sleep(4000)]);
-      try {
-        await usb.close();
-      } catch (_) {}
-
-      // Wait for the bootloader to finish re-enumerating as 28BD:1227.
-      await sleep(1200);
-      state.awaitingDfu = true;
-      state.lastError = "";
-      setMode("empty");
-    } catch (err) {
-      const message = err.message || String(err);
-      setMode("error", t("error.couldNotEnterDfu", { message }));
-      toast(t("toast.updateFailed"), true);
-      showNativeModal();
-    } finally {
-      if (usb) {
-        try {
-          await usb.close();
-        } catch (_) {}
-      }
-      state.busy = false;
-      render();
-      if (state.awaitingDfu) {
-        autoConnectKnown({ targetPid: DFU_PID, timeout: 7000, delay: 200 }).then((attached) => {
-          if (!attached && state.awaitingDfu) toast(t("toast.bootloaderRequested"));
-        });
-      }
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Flashing
-  // ---------------------------------------------------------------------------
-
-  let flashWarningTimer = null;
-  let flashWarningCancelHandler = null;
-
-  function showFlashWarning() {
-    return new Promise((resolve) => {
-      if (!ui.flashWarning) {
-        resolve(true);
-        return;
-      }
-      const duration = 3000;
-      const started = performance.now();
-      let lastSecond = 4;
-      let done = false;
-      const app = document.querySelector(".app");
-
-      if (flashWarningTimer) {
-        clearInterval(flashWarningTimer);
-        flashWarningTimer = null;
-      }
-      if (flashWarningCancelHandler && ui.flashWarningCancel) {
-        ui.flashWarningCancel.removeEventListener("click", flashWarningCancelHandler);
-      }
-
-      const finish = (start) => {
-        if (done) return;
-        done = true;
-        if (flashWarningTimer) {
-          clearInterval(flashWarningTimer);
-          flashWarningTimer = null;
-        }
-        if (flashWarningCancelHandler && ui.flashWarningCancel) {
-          ui.flashWarningCancel.removeEventListener("click", flashWarningCancelHandler);
-          flashWarningCancelHandler = null;
-        }
-        ui.flashWarning.hidden = true;
-        if (app) app.removeAttribute("inert");
-        resolve(start);
-      };
-
-      flashWarningCancelHandler = () => finish(false);
-      ui.flashWarningCancel?.addEventListener("click", flashWarningCancelHandler);
-
-      ui.flashWarning.hidden = false;
-      if (ui.flashWarningBar) ui.flashWarningBar.style.transform = "scaleX(1)";
-      if (ui.flashWarningCount) ui.flashWarningCount.textContent = t("warning.countdown", { n: 3 });
-      if (app) app.setAttribute("inert", "");
-      try {
-        ui.flashWarning.focus({ preventScroll: true });
-      } catch (_) {}
-
-      flashWarningTimer = setInterval(() => {
-        const remaining = Math.max(0, duration - (performance.now() - started));
-        if (ui.flashWarningBar) {
-          ui.flashWarningBar.style.transform = `scaleX(${remaining / duration})`;
-        }
-        const seconds = Math.max(1, Math.ceil(remaining / 1000));
-        if (seconds !== lastSecond) {
-          lastSecond = seconds;
-          if (ui.flashWarningCount) {
-            ui.flashWarningCount.textContent = t("warning.countdown", { n: seconds });
-          }
-        }
-        if (remaining <= 0) finish(true);
-      }, 50);
-    });
-  }
-
-  async function flashSelected() {
-    if (state.busy) return;
-    if ((state.mode !== "dfu" && state.mode !== "error") || !state.transport) return;
-    state.busy = true;
-    render();
-    const proceed = await showFlashWarning();
-    state.busy = false;
-    render();
-    if (!proceed) {
-      toast(t("toast.flashCanceled"));
-      return;
-    }
-    if ((state.mode === "dfu" || state.mode === "error") && state.transport) {
-      await startFlash();
-    }
-  }
-
-  async function startFlash() {
-    if ((state.mode !== "dfu" && state.mode !== "error") || !state.transport) return;
+  // Direct WebHID programming is suspended after failed writes following erase.
+  // Export Intel HEX for a local updater. This path never opens a device.
+  async function downloadHex() {
     const profile = selectedProfile();
-    if (!profile) return;
-    resetSuccess();
-    state.busy = true;
-    state.expectDisconnect = false;
-    setMode("flashing");
-    setProgress(0);
-    setFlashStatus(t("status.loading"));
-    if (ui.flashLog) ui.flashLog.textContent = "";
-    logLine(t("log.profile", { key: profile.key, crc: profile.crc_hex }));
-
+    if (!profile || state.busy) return;
+    ui.flashBtn.disabled = true;
     try {
-      const records = await loadFirmware(profile);
-      const hexRecords = splitRecords(records);
-      validateImage(hexRecords, profile);
-      const chunks = packRecords(hexRecords);
-      logLine(t("log.loaded", { bytes: records.length, records: hexRecords.length, frames: chunks.length }));
-
-      logLine(t("log.readStatus"));
-      const boot = await state.transport.transact(0x01, new Uint8Array(0), 6000);
-      logLine(t("log.bootStatus", { value: hex(boot) }));
-
-      await checkChip(state.transport);
-      logLine(t("log.erase"));
-      await state.transport.transact(0x02, new Uint8Array(0), 15000);
-      logLine(t("log.eraseOk"));
-      await sleep(500);
-
-      const total = chunks.length;
-      logLine(t("log.programming", { total }));
-      for (let n = 1; n <= total; n++) {
-        const chunk = chunks[n - 1];
-        try {
-          await state.transport.transact(0x03, chunk, 15000);
-        } catch (err) {
-          // A failed write may have reached the bootloader. Never replay it blindly.
-          throw new Error(t("log.program", { n, total }) + " · " + err.message);
-        }
-        await sleep(10);
-        setProgress(Math.round((n / total) * 90));
-        if (n === 1 || n % 25 === 0 || n === total) {
-          logLine(t("log.program", { n, total }));
-          setFlashStatus(t("status.writing", { n, total }));
-        }
-      }
-
-      logLine(t("log.verifyCrc"));
-      const verify = new Uint8Array(8);
-      writeU32LE(verify, 0, APP_BASE);
-      writeU32LE(verify, 4, APP_SIZE);
-      const crcResp = await state.transport.transact(0x04, verify, 15000);
-      const got = crcResp.length >= 2 ? crcResp[0] | (crcResp[1] << 8) : -1;
-      const gotHex = got >= 0 ? `0x${got.toString(16).padStart(4, "0").toUpperCase()}` : "—";
-      logLine(t("log.deviceCrc", { got: gotHex, expected: profile.crc_hex }));
-      if (got !== profile.crc) {
-        throw new Error(t("error.crcMismatch", { expected: profile.crc_hex, got: gotHex }));
-      }
-      setProgress(97);
-      setFlashStatus(t("status.crcOk"), "ok");
-
-      state.expectDisconnect = true;
-      await state.transport.finalize();
-      logLine(t("log.finalize"));
-      setProgress(100);
-      await sleep(1600);
-      await closeCurrent();
-      state.expectDisconnect = false;
-      state.busy = false;
-      state.successInfo = {
-        profile: profileDisplay(profile).name,
-        crc: profile.crc_hex || "n/a",
-        ready: false,
-      };
-      state.successLeaving = false;
-      scheduleSuccessHide(SUCCESS_HIDE_PENDING_MS);
-      setMode("done");
-      setFlashStatus(t("status.success"), "ok");
-      try {
-        window.scrollTo({
-          top: 0,
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        });
-      } catch (_) {}
-      autoConnectKnown({ targetPid: RUNTIME_PID, timeout: 9000, delay: 500 });
+      const records = splitRecords(await loadFirmware(profile));
+      validateImage(records, profile);
+      const text = records.map(row => ":" + Array.from(row, b =>
+        b.toString(16).padStart(2,"0").toUpperCase()).join("")).join("\n") + "\n";
+      const url = URL.createObjectURL(new Blob([text], {type:"application/octet-stream"}));
+      const a = document.createElement("a");
+      a.download = "star03-" + profile.key + ".hex";
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (err) {
-      const message = err.message || String(err);
-      logLine(t("log.error", { message }));
-      setFlashStatus(t("status.stopped"), "err");
-      setMode("error", message);
+      toast(err.message, true);
     } finally {
-      state.busy = false;
-      render();
+      ui.flashBtn.disabled = state.busy;
     }
   }
 
@@ -2027,9 +1769,9 @@
 
     ui.connectBtn?.addEventListener("click", connectDevice);
     ui.dfuBtn?.addEventListener("click", connectDfu);
-    ui.enterDfuBtn?.addEventListener("click", enterBootloader);
+
     ui.connectDfuBtn?.addEventListener("click", connectDfu);
-    ui.flashBtn?.addEventListener("click", flashSelected);
+    ui.flashBtn?.addEventListener("click", downloadHex);
     ui.disconnectBtn?.addEventListener("click", disconnectClicked);
     ui.successClose?.addEventListener("click", dismissSuccess);
     ui.successBanner?.addEventListener("animationend", (event) => {

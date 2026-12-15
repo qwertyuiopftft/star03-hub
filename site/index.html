@@ -126,14 +126,17 @@
             <h2 id="flashPanelTitle" data-i18n="flash.profileLabel">Firmware profile</h2>
           </header>
           <div class="panel-body">
+            <p class="runtime-hint" data-i18n="flash.notice">Browser flashing is paused after USB write failures. HEX downloads only.</p>
             <div class="profile-grid" id="profileGrid"></div>
             <div class="flash-row">
-              <button class="btn btn-primary" id="flashBtn" type="button" data-i18n="flash.update">Update firmware</button>
+              <button class="btn btn-primary" id="flashBtn" type="button" data-i18n="flash.update">Download HEX</button>
               <button class="btn btn-ghost" id="disconnectBtn" type="button" data-i18n="flash.disconnect">Disconnect</button>
             </div>
+            <div hidden>
             <div class="progress" aria-hidden="true"><div class="progress-inner" id="progressBar"></div></div>
             <div class="flash-status" id="flashStatus">Ready.</div>
             <div class="flash-log" id="flashLog"></div>
+            </div>
           </div>
         </section>
       </div>
@@ -262,6 +265,6 @@ sudo udevadm control --reload-rules</code></pre>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="hero.js?v=1"></script>
-  <script src="app.js?v=55"></script>
+  <script src="app.js?v=56"></script>
 </body>
 </html>

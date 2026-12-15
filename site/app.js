@@ -31,16 +31,17 @@
       "hub.revision": "Hardware check",
       "hub.check": "Model names alone cannot identify the board. Keep the pen 5 cm away. Stop if the chip ID does not match.",
       "hub.driver": "Close the driver before updating. Restart it when the tablet reconnects. Keep your area and rotation. Disable filters to test raw input.",
-      "hub.offline": "Offline site",
+      "linux.web": "In browser",
       "hub.win": "Download for Windows · beta",
-      "hub.setup": "Extract the ZIP, then run flash.bat. Python 3.8+ with Tk is required.",
+      "film.watch": "Watch setup",
+      "film.body": "A silent walkthrough of the Windows app, from profile selection to the final check. The installation is simulated and sped up. This beta still needs testing on hardware.",
+      "film.title": "Installing firmware",
+      "hub.setup": "Standalone EXE for x64. Requires WinUSB on bootloader interface 28BD:1227 MI_00.",
       "hub.stop": "Check the revision first. Stop if the ID is missing or different.",
       "page.title": "Star03 HUB: Web Flasher",
       "top.download": "Download for platform",
       "top.language": "Language",
       "download.soon": "coming soon",
-      "download.native": "Native flasher",
-      "download.nativeMeta": "all builds",
       "empty.title": "Tablet not connected",
       "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.",
       "empty.dfuTitle": "Waiting for bootloader",
@@ -78,7 +79,7 @@
       "runtime.enter": "Enter bootloader",
       "runtime.connect": "Already in DFU",
       "runtime.hint": "After switching, select 28BD:1227 in Chrome.",
-      "runtime.winNote": "WebUSB cannot switch this HID tablet to DFU on Windows. Download the native flasher: flash.bat enters DFU and flashes the firmware by itself.",
+      "runtime.winNote": "Use the Windows app to enter bootloader mode.",
       "runtime.winDownload": "Download Windows flasher",
       "flash.profileLabel": "Firmware profile",
       "flash.update": "Update firmware",
@@ -114,7 +115,7 @@
       "connect.again": "Connect again",
       "connect.webhidUnavailable": "Connect device",
       "connect.openHttps": "Connect device",
-      "tag.recommended": "recommended",
+      "tag.recommended": "default",
       "tag.experimental": "experimental",
       "donate.label": "Support the project",
       "donate.soon": "Donation link coming soon",
@@ -123,11 +124,11 @@
       "guide.sub": "Chrome or Edge over HTTPS. Close OpenTabletDriver or the XP-Pen driver if the tablet is not in the browser picker.",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "Install Python 3.8+ (enable “Add Python to PATH”), download the Windows archive and extract it.",
-      "guide.win2": "Lift the pen 5 cm away. Run flash.bat and click Check tablet.",
-      "guide.win3": "Select p8 for raw input with pressure. Confirm only after lifting the pen.",
-      "guide.win4": "Check the revision first. Stop if the ID is missing or different.",
-      "guide.win5": "The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.",
+      "guide.win1": "Check the board revision. Close tablet drivers and connect one tablet.",
+      "guide.win2": "WinUSB is required only on 28BD:1227 MI_00 in bootloader mode. Leave normal HID drivers in place.",
+      "guide.win3": "Keep the pen at least 5 cm away. Open Star03 Hub, select a profile and click Check tablet.",
+      "guide.win4": "Stop if verification fails or the chip ID differs from 0x26A02053.",
+      "guide.win5": "Review the profile, click Install firmware and confirm. Keep USB connected and the pen away until restart.",
       "guide.linux1": "Open the hosted page in Chrome or Chromium over HTTPS.",
       "guide.linux2": "Run the command below once. It grants your user access to the tablet and its bootloader.",
       "guide.linux3": "Replug the tablet and reload the page.",
@@ -136,7 +137,6 @@
       "guide.copied": "Copied",
       "guide.copyManual": "Press Ctrl+C to copy",
       "guide.linuxNote": "The rule is written to /etc/udev/rules.d/70-star03-browser.rules. If you already have a 70-wacom-browser.rules, you can append these lines to it instead.",
-      "guide.macos": "macOS: WebHID/WebUSB is not supported for this tablet yet. Use the native flasher when the macOS build is available.",
       "changelog.open": "What’s new",
       "changelog.title": "What’s new",
       "changelog.release": "Open release",
@@ -148,15 +148,11 @@
       "modal.close": "Close",
       "modal.title": "Native flasher",
       "modal.sub": "For systems where WebUSB cannot switch the tablet to DFU.",
-      "modal.winMeta": "ZIP, Python 3.8+",
-      "modal.linuxMeta": "tar.gz, Python 3.8+",
-      "modal.macMeta": "tar.gz, Python 3.8+",
-      "modal.universal": "Universal",
-      "modal.allMeta": "ZIP, all platforms",
+      "modal.winMeta": "EXE · x64 · beta",
       "modal.browserNote": "<strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.",
       "modal.manualNote": "<strong>Manual DFU:</strong> switch the tablet to bootloader mode (28BD:1227), then reload the page. If it does not connect automatically, use Recovery on the main screen.",
       "toast.webhidUnavailable": "WebHID unavailable.",
-      "toast.usbUnavailable": "WebUSB unavailable. Use the native flasher.",
+      "toast.usbUnavailable": "Use Chrome or Chromium on Linux, or the Windows app.",
       "toast.windowsDfuUnsupported": "On Windows the browser cannot switch the tablet to DFU. Use the native flasher.",
       "toast.noDevice": "No device selected.",
       "toast.bootloaderNotSelected": "Bootloader not selected.",
@@ -172,7 +168,7 @@
       "toast.unexpectedPid": "Unexpected product ID: 0x{pid}.",
       "error.couldNotEnterDfu": "Could not enter DFU: {message}",
       "error.wrongInterface": "This HID interface has no 64-byte output report. Reconnect and choose the vendor interface, not the pen or express-key interface.",
-      "error.webusbOpen": "Chrome cannot open the tablet over USB ({message}). WebUSB is blocked for this HID device; use the native flasher to enter DFU.",
+      "error.webusbOpen": "Cannot open USB ({message}). Check browser permissions and the Linux setup instructions.",
       "error.crcMismatch": "CRC mismatch: expected {expected}, got {got}. Do not unplug; retry the update.",
       "error.transactionPending": "Another HID request is still running.",
       "error.timeout": "Command {cmd} timed out.",
@@ -184,16 +180,17 @@
       "hub.revision": "Проверка ревизии",
       "hub.check": "По названию модели нельзя определить плату. Уберите перо минимум на 5 см. Если код чипа отличается, остановитесь.",
       "hub.driver": "Перед прошивкой закройте драйвер. Когда планшет снова подключится, запустите его. Сохраните свою область и поворот. Для проверки отключите фильтры.",
-      "hub.offline": "Сайт без интернета",
+      "linux.web": "В браузере",
       "hub.win": "Скачать для Windows · бета",
-      "hub.setup": "Распакуйте ZIP и запустите flash.bat. Нужен Python 3.8+ с Tk.",
+      "film.watch": "Смотреть инструкцию",
+      "film.body": "От выбора профиля до проверки пера. В ролике без звука показана ускоренная симуляция установки. Бета-версию ещё предстоит проверить на планшете.",
+      "film.title": "Как установить прошивку",
+      "hub.setup": "EXE для x64. Загрузчику нужен WinUSB на интерфейсе 28BD:1227 MI_00.",
       "hub.stop": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
       "page.title": "Star03 HUB: веб-прошивальщик",
       "top.download": "Скачать для платформы",
       "top.language": "Язык",
       "download.soon": "скоро",
-      "download.native": "Нативный прошивальщик",
-      "download.nativeMeta": "все сборки",
       "empty.title": "Планшет не подключён",
       "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2. Браузер запросит доступ к HID.",
       "empty.dfuTitle": "Ожидание загрузчика",
@@ -231,7 +228,7 @@
       "runtime.enter": "Перейти в загрузчик",
       "runtime.connect": "Уже в загрузчике (DFU)",
       "runtime.hint": "После перехода выберите 28BD:1227 в окне Chrome.",
-      "runtime.winNote": "WebUSB не может перевести этот HID-планшет в DFU на Windows. Скачайте нативный флешер: flash.bat сам переведёт планшет в DFU и прошьёт его.",
+      "runtime.winNote": "Для входа в режим загрузчика используйте приложение Windows.",
       "runtime.winDownload": "Скачать флешер для Windows",
       "flash.profileLabel": "Профиль прошивки",
       "flash.update": "Обновить прошивку",
@@ -267,7 +264,7 @@
       "connect.again": "Подключить снова",
       "connect.webhidUnavailable": "Подключить устройство",
       "connect.openHttps": "Подключить устройство",
-      "tag.recommended": "рекомендуется",
+      "tag.recommended": "по умолчанию",
       "tag.experimental": "экспериментально",
       "donate.label": "Поддержать проект",
       "donate.soon": "Донат-ссылка скоро появится",
@@ -276,11 +273,11 @@
       "guide.sub": "Chrome или Edge, HTTPS. Закройте OpenTabletDriver или драйвер XP-Pen, если планшета нет в окне выбора.",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "Установите Python 3.8+ (включите «Add Python to PATH»), скачайте Windows-архив и распакуйте его.",
-      "guide.win2": "Уберите перо на 5 см. Запустите flash.bat и нажмите Check tablet.",
-      "guide.win3": "Выберите p8 для работы с нажатием без сглаживания. Перед подтверждением уберите перо.",
-      "guide.win4": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
-      "guide.win5": "Вход в DFU через WebUSB на Windows не работает. После ручного xppen-tools.exe dfu --runtime-pid 0907 можно нажать «Уже в загрузчике (DFU)» на этой странице.",
+      "guide.win1": "Проверьте ревизию платы. Закройте драйверы и подключите один планшет.",
+      "guide.win2": "WinUSB нужен только для 28BD:1227 MI_00 в режиме загрузчика. Оставьте обычные HID-драйверы на месте.",
+      "guide.win3": "Уберите перо на 5 см или дальше. Откройте Star03 Hub, выберите профиль и нажмите Check tablet.",
+      "guide.win4": "Остановитесь, если проверка не прошла или ID чипа отличается от 0x26A02053.",
+      "guide.win5": "Сверьте профиль, нажмите Install firmware и подтвердите запись. До перезапуска не отключайте USB и не приближайте перо.",
       "guide.linux1": "Откройте сайт в Chrome или Chromium по HTTPS.",
       "guide.linux2": "Выполните команду ниже один раз. Она даёт вашему пользователю доступ к планшету и загрузчику.",
       "guide.linux3": "Переподключите планшет и обновите страницу.",
@@ -289,7 +286,6 @@
       "guide.copied": "Скопировано",
       "guide.copyManual": "Нажмите Ctrl+C, чтобы скопировать",
       "guide.linuxNote": "Правило пишется в /etc/udev/rules.d/70-star03-browser.rules. Если у вас уже есть 70-wacom-browser.rules, эти строки можно добавить туда.",
-      "guide.macos": "macOS: WebHID/WebUSB для этого планшета пока не поддерживается. Используйте нативный прошивальщик, когда появится сборка для macOS.",
       "changelog.open": "Что нового",
       "changelog.title": "Что нового",
       "changelog.release": "Открыть релиз",
@@ -301,15 +297,11 @@
       "modal.close": "Закрыть",
       "modal.title": "Нативный прошивальщик",
       "modal.sub": "Для систем, где WebUSB не может перевести планшет в DFU.",
-      "modal.winMeta": "ZIP, Python 3.8+",
-      "modal.linuxMeta": "tar.gz, Python 3.8+",
-      "modal.macMeta": "tar.gz, Python 3.8+",
-      "modal.universal": "Универсальный",
-      "modal.allMeta": "ZIP, все платформы",
+      "modal.winMeta": "EXE · x64 · бета",
       "modal.browserNote": "<strong>Веб-прошивальщик:</strong> Chrome/Edge и HTTPS или localhost. ОС должна разрешать WebUSB для HID-устройств.",
       "modal.manualNote": "<strong>Ручной DFU:</strong> переведите планшет в режим загрузчика (28BD:1227) и перезагрузите страницу. Если он не подключится сам, используйте блок «Восстановление» на главном экране.",
       "toast.webhidUnavailable": "WebHID недоступен.",
-      "toast.usbUnavailable": "WebUSB недоступен. Используйте нативный прошивальщик.",
+      "toast.usbUnavailable": "Откройте сайт в Chrome или Chromium на Linux либо скачайте приложение для Windows.",
       "toast.windowsDfuUnsupported": "На Windows браузер не может перевести планшет в DFU. Используйте нативный флешер.",
       "toast.noDevice": "Устройство не выбрано.",
       "toast.bootloaderNotSelected": "Загрузчик не выбран.",
@@ -325,7 +317,7 @@
       "toast.unexpectedPid": "Неизвестный ID устройства: 0x{pid}.",
       "error.couldNotEnterDfu": "Не удалось войти в DFU: {message}",
       "error.wrongInterface": "У этого HID-интерфейса нет 64-байтного выходного отчёта. Переподключитесь и выберите vendor-интерфейс, а не интерфейс пера или кнопок.",
-      "error.webusbOpen": "Chrome не может открыть планшет по USB ({message}). WebUSB заблокирован для этого HID-устройства; используйте нативный прошивальщик для входа в DFU.",
+      "error.webusbOpen": "Нет доступа к USB ({message}). Проверьте разрешения браузера и инструкцию для Linux.",
       "error.crcMismatch": "Несовпадение CRC: ожидается {expected}, получено {got}. Не отключайте планшет, повторите обновление.",
       "error.transactionPending": "Предыдущий HID-запрос ещё выполняется.",
       "error.timeout": "Команда {cmd} не ответила.",
@@ -337,16 +329,17 @@
       "hub.revision": "硬件检查",
       "hub.check": "仅凭型号无法确认硬件版本。请将笔移离数位板至少 5 厘米。芯片编号不符时请停止。",
       "hub.driver": "更新前关闭驱动程序，设备重新连接后再启动。保留工作区域和旋转设置，测试原始输入时关闭滤波器。",
-      "hub.offline": "离线网站",
+      "linux.web": "浏览器",
       "hub.win": "下载 Windows 测试版",
-      "hub.setup": "解压 ZIP 后运行 flash.bat。需要 Python 3.8+ 和 Tk。",
+      "film.watch": "观看教程",
+      "film.body": "无声演示从选择配置到测试笔的步骤。安装过程为加速模拟。此测试版尚待真机验证。",
+      "film.title": "安装固件",
+      "hub.setup": "独立 x64 EXE。引导模式下的 28BD:1227 MI_00 接口需要 WinUSB。",
       "hub.stop": "请先检查硬件版本。无法读取或编号不符时请停止。",
       "page.title": "Star03 HUB：网页刷写器",
       "top.download": "选择下载平台",
       "top.language": "语言",
       "download.soon": "即将推出",
-      "download.native": "原生刷写器",
-      "download.nativeMeta": "所有版本",
       "empty.title": "平板未连接",
       "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2。浏览器将请求 HID 访问权限。",
       "empty.dfuTitle": "正在等待引导程序",
@@ -384,7 +377,7 @@
       "runtime.enter": "进入引导模式",
       "runtime.connect": "已在 DFU 模式",
       "runtime.hint": "切换后，请在 Chrome 中选择 28BD:1227。",
-      "runtime.winNote": "Windows 上 WebUSB 无法将此 HID 平板切换到 DFU。请下载原生刷写器：flash.bat 会自动进入 DFU 并完成刷写。",
+      "runtime.winNote": "请使用 Windows 应用进入引导模式。",
       "runtime.winDownload": "下载 Windows 刷写器",
       "flash.profileLabel": "固件配置文件",
       "flash.update": "更新固件",
@@ -420,7 +413,7 @@
       "connect.again": "重新连接",
       "connect.webhidUnavailable": "连接设备",
       "connect.openHttps": "连接设备",
-      "tag.recommended": "推荐",
+      "tag.recommended": "默认",
       "tag.experimental": "实验性",
       "donate.label": "支持项目",
       "donate.soon": "捐赠链接即将推出",
@@ -429,11 +422,11 @@
       "guide.sub": "需要 Chrome/Edge 和 HTTPS。如果浏览器找不到平板，请关闭 OpenTabletDriver 或 XP-Pen 驱动。",
       "guide.windows": "Windows",
       "guide.linux": "Linux",
-      "guide.win1": "安装 Python 3.8+（勾选“Add Python to PATH”），下载 Windows 压缩包并解压。",
-      "guide.win2": "将笔移开 5 厘米，运行 flash.bat 并点击 Check tablet。",
-      "guide.win3": "选择 p8 以使用带压感的原始输入。移开笔后再确认。",
-      "guide.win4": "请先检查硬件版本。无法读取或编号不符时请停止。",
-      "guide.win5": "Windows 上无法通过 WebUSB 进入 DFU。手动运行 xppen-tools.exe dfu --runtime-pid 0907 后，仍可点击本页的“已在 DFU 中”。",
+      "guide.win1": "确认电路板版本，关闭数位板驱动，仅连接一台设备。",
+      "guide.win2": "仅在引导模式下为 28BD:1227 MI_00 使用 WinUSB。保留正常模式的 HID 驱动。",
+      "guide.win3": "将笔移开至少 5 厘米。打开 Star03 Hub，选择配置并点击 Check tablet。",
+      "guide.win4": "若验证失败或芯片 ID 不是 0x26A02053，请停止。",
+      "guide.win5": "确认配置，点击 Install firmware 并确认。重启前不要拔出 USB 或靠近笔。",
       "guide.linux1": "在 Chrome 或 Chromium 中通过 HTTPS 打开网站。",
       "guide.linux2": "执行下面的命令一次。它会为当前用户开放数位板和引导程序访问权限。",
       "guide.linux3": "重新插拔平板并刷新页面。",
@@ -442,7 +435,6 @@
       "guide.copied": "已复制",
       "guide.copyManual": "按 Ctrl+C 复制",
       "guide.linuxNote": "规则写入 /etc/udev/rules.d/70-star03-browser.rules。如果已有 70-wacom-browser.rules，可以把这些行追加进去。",
-      "guide.macos": "macOS：暂不支持此平板的 WebHID/WebUSB。原生 macOS 版本可用后请使用原生刷写器。",
       "changelog.open": "更新内容",
       "changelog.title": "更新内容",
       "changelog.release": "打开版本发布",
@@ -454,15 +446,11 @@
       "modal.close": "关闭",
       "modal.title": "原生刷写器",
       "modal.sub": "适用于 WebUSB 无法将平板切换到 DFU 的系统。",
-      "modal.winMeta": "ZIP, Python 3.8+",
-      "modal.linuxMeta": "tar.gz, Python 3.8+",
-      "modal.macMeta": "tar.gz, Python 3.8+",
-      "modal.universal": "通用",
-      "modal.allMeta": "ZIP，所有平台",
+      "modal.winMeta": "EXE · x64 · 测试版",
       "modal.browserNote": "<strong>网页刷写器：</strong>需要 Chrome/Edge 和 HTTPS 或 localhost。系统必须允许 WebUSB 访问 HID 设备。",
       "modal.manualNote": "<strong>手动 DFU：</strong>将平板切换到引导模式（28BD:1227）后刷新页面。如果未能自动连接，请使用主界面的“恢复”区块。",
       "toast.webhidUnavailable": "WebHID 不可用。",
-      "toast.usbUnavailable": "WebUSB 不可用。请使用原生刷写器。",
+      "toast.usbUnavailable": "请在 Linux 使用 Chrome 或 Chromium，或下载 Windows 应用。",
       "toast.windowsDfuUnsupported": "在 Windows 上浏览器无法将平板切换到 DFU。请使用原生刷写器。",
       "toast.noDevice": "未选择设备。",
       "toast.bootloaderNotSelected": "未选择引导程序。",
@@ -478,7 +466,7 @@
       "toast.unexpectedPid": "意外的产品 ID：0x{pid}。",
       "error.couldNotEnterDfu": "无法进入 DFU：{message}",
       "error.wrongInterface": "此 HID 接口没有 64 字节输出报告。请重新连接并选择 vendor 接口，而不是笔或快捷键接口。",
-      "error.webusbOpen": "Chrome 无法通过 USB 打开平板（{message}）。此 HID 设备的 WebUSB 被阻止，请使用原生刷写器进入 DFU。",
+      "error.webusbOpen": "无法打开 USB ({message})。请检查浏览器权限和 Linux 设置。",
       "error.crcMismatch": "CRC 不匹配：预期 {expected}，实际 {got}。请勿断开平板并重试更新。",
       "error.transactionPending": "上一个 HID 请求仍在执行。",
       "error.timeout": "命令 {cmd} 超时。",
@@ -513,12 +501,57 @@
     return value;
   }
 
+  const PROFILE_NAMES = {
+  "g6n4": [
+    "4 XY samples · raw",
+    "4 замера XY без сглаживания",
+    "4 次 XY 采样，无平滑"
+  ],
+  "g6speed": [
+    "Fast XY · raw + pressure",
+    "Быстрый XY с нажимом",
+    "快速 XY 和压感"
+  ],
+  "g5": [
+    "6 XY samples · raw",
+    "6 замеров XY без сглаживания",
+    "6 次 XY 采样，无平滑"
+  ],
+  "p8": [
+    "Raw coordinates + pressure",
+    "Координаты с нажимом",
+    "原始坐标和压感"
+  ],
+  "p9": [
+    "Pressure on demand",
+    "Нажим по запросу",
+    "按需压感"
+  ],
+  "p12": [
+    "Light smoothing",
+    "Лёгкое сглаживание",
+    "轻度平滑"
+  ],
+  "v10": [
+    "Earlier custom firmware",
+    "Предыдущая версия",
+    "旧版自定义固件"
+  ],
+  "stock": [
+    "Factory firmware",
+    "Заводская прошивка",
+    "原厂固件"
+  ]
+};
   const FALLBACK_PROFILES = [
-    { key: "p8", title: "p8 / 998 Hz RAW + Pressure", desc: "998.2 Hz, 0 drops >5 ms, pressure 1/128, no smoothing.", file: "p8.b64", crc: 0x00ec, crc_hex: "0x00EC" },
-    { key: "p9", title: "p9 / 1000 Hz Pure-OSU", desc: "1000.2 Hz, 0 drops >5 ms, pressure on demand, RAW.", file: "p9.b64", crc: 0xb860, crc_hex: "0xB860" },
-    { key: "p12", title: "p12 / Light Smoothing (experimental)", desc: "EMA alpha=32, 988 Hz, frame-to-frame jitter 0.012 mm.", file: "p12.b64", crc: 0x67b2, crc_hex: "0x67B2" },
-    { key: "v10", title: "v10 / Safe rollback", desc: "Proven 380 Hz baseline, 0 drops.", file: "v10.b64", crc: 0xd6ff, crc_hex: "0xD6FF" },
-    { key: "stock", title: "stock / Factory firmware", desc: "Factory UG901_BPU1006_V11, ~266 Hz.", file: "stock.b64", crc: 0xd265, crc_hex: "0xD265" },
+    {"key": "g6n4", "file": "g6n4.b64", "crc": 19372, "crc_hex": "0x4BAC"},
+    {"key": "g6speed", "file": "g6speed.b64", "crc": 58534, "crc_hex": "0xE4A6"},
+    {"key": "g5", "file": "g5.b64", "crc": 41378, "crc_hex": "0xA1A2"},
+    {"key": "p8", "file": "p8.b64", "crc": 236, "crc_hex": "0x00EC"},
+    {"key": "p9", "file": "p9.b64", "crc": 47200, "crc_hex": "0xB860"},
+    {"key": "p12", "file": "p12.b64", "crc": 26546, "crc_hex": "0x67B2"},
+    {"key": "v10", "file": "v10.b64", "crc": 55039, "crc_hex": "0xD6FF"},
+    {"key": "stock", "file": "stock.b64", "crc": 53861, "crc_hex": "0xD265"},
   ];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -552,7 +585,7 @@
     runtimeHint: $("#runtimeHint"),
     runtimeWindows: $("#runtimeWindows"),
     dfuBtn: $("#dfuBtn"),
-    nativeBtn: $("#nativeBtn"),
+    linuxBrowser: $("#linuxBrowser"),
     nativeModal: $("#nativeModal"),
     modalClose: $("#modalClose"),
     guideBtn: $("#guideBtn"),
@@ -593,7 +626,7 @@
     device: null,
     transport: null,
     profiles: FALLBACK_PROFILES,
-    selected: "p8",
+    selected: "g6n4",
     busy: false,
     lastError: "",
     expectDisconnect: false,
@@ -664,10 +697,8 @@
   }
 
   function profileDisplay(profile) {
-    const raw = profile.title || profile.key || "";
-    const match = raw.match(/^([^—–/]+?)\s*(?:—|–|\/)\s*(.+)$/);
-    if (match) return { key: match[1].trim(), name: match[2].trim() };
-    return { key: profile.key || "", name: raw };
+    const index = { en: 0, ru: 1, zh: 2 }[lang] ?? 0;
+    return { key: profile.key, name: PROFILE_NAMES[profile.key][index] };
   }
 
   function renderProfiles() {
@@ -685,7 +716,7 @@
         <span class="profile-top">
           <span class="profile-key">${parts.key}</span>
           <span class="profile-title">${parts.name}</span>
-          ${p.key === "p8" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : ["g6speed","p12"].includes(p.key) ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
+          ${p.key === "g6n4" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : ["g6speed","p12"].includes(p.key) ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
         </span>
         <span class="profile-meta">CRC ${p.crc_hex || "n/a"}</span>
       `;
@@ -719,7 +750,7 @@
     }
     const active = selectedProfile();
     if (ui.infoProfile) {
-      ui.infoProfile.textContent = active ? profileDisplay(active).name : "n/a";
+      ui.infoProfile.textContent = active ? active.key + " · " + profileDisplay(active).name : "n/a";
     }
   }
 
@@ -1813,6 +1844,7 @@
   // ---------------------------------------------------------------------------
 
   function showNativeModal() {
+    if (!IS_WINDOWS) return showGuideModal();
     hideGuideModal();
     if (ui.nativeModal) ui.nativeModal.hidden = false;
   }
@@ -1837,7 +1869,7 @@
     closeDownloadMenu();
     hideNativeModal();
     if (!ui.guideModal) return;
-    setGuideTab("win");
+    setGuideTab(IS_WINDOWS ? "win" : "linux");
     ui.guideModal.hidden = false;
   }
 
@@ -1970,12 +2002,15 @@
 
   async function loadManifest() {
     try {
-      const res = await fetch("firmware/manifest.json");
+      const res = await fetch("firmware/manifest.json?v=54");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const manifest = await res.json();
-      if (manifest.profiles && manifest.profiles.length) {
-        state.profiles = manifest.profiles;
-      }
+      const matches = Array.isArray(manifest.profiles) &&
+        manifest.profiles.length === FALLBACK_PROFILES.length &&
+        FALLBACK_PROFILES.every((expected, i) =>
+          Object.keys(expected).every(k => manifest.profiles[i]?.[k] === expected[k]));
+      if (!matches) throw new Error("Firmware catalog mismatch");
+      state.profiles = manifest.profiles;
     } catch (err) {
       console.warn("Star03: using fallback profile list", err);
       state.profiles = FALLBACK_PROFILES;
@@ -2000,9 +2035,9 @@
     ui.successBanner?.addEventListener("animationend", (event) => {
       if (event.animationName === "success-out") finishSuccessDismiss();
     });
-    ui.nativeBtn?.addEventListener("click", () => {
-      closeDownloadMenu();
-      showNativeModal();
+    ui.linuxBrowser?.addEventListener("click", () => {
+      showGuideModal();
+      setGuideTab("linux");
     });
     for (const link of $$(".donate-btn")) {
       link.addEventListener("click", (event) => {

@@ -10,4 +10,4 @@ Run `node tools/test_hub.cjs` to check the images and simulated ID responses. Th
 
 ## Mirrors
 
-Cloudflare Pages and Workers each host a complete copy of the build. Run `bash tools/deploy_site.sh` and `bash tools/deploy_worker.sh` separately. If both domains are blocked on your network, transfer [the offline ZIP](https://star03-hub.akmoy44.workers.dev/downloads/star03-offline.zip) from another connection. Extract it and run `start.bat` or `python3 serve_local.py`.
+[Workers](https://star03-hub.akmoy44.workers.dev/) and [Pages](https://star03-hub.pages.dev/) host separate copies of the site. Deploy with `bash tools/deploy_site.sh` and `bash tools/deploy_worker.sh`. If neither host is reachable, serve a local checkout as described above.

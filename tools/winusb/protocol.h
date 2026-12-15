@@ -1,6 +1,12 @@
+#ifndef PROGRESS
+#define PROGRESS(x) ((void)0)
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef STAR03_DELAY_MS
+#define STAR03_DELAY_MS(ms) ((void)0)
+#endif
 typedef struct {
   const char *name;
   const uint8_t *data;
@@ -88,6 +94,32 @@ static int check_image(const Image *img) {
   return 0;
 }
 static int send64(uint8_t *data);
+// Include escaping and both checksum bytes in the report budget.
+static size_t next_chunk(const Image *img, size_t pos) {
+  uint8_t body[232] = {3}, frame[576];
+  size_t end = pos;
+  while (end < img->size) {
+    size_t next = end + img->data[end] + 5;
+    if (next > img->size || next - pos > 231)
+      break;
+    memcpy(body + 1, img->data + pos, next - pos);
+    if (encode_frame(frame, body, next - pos + 1) > 64)
+      break;
+    end = next;
+  }
+  return end;
+}
+static int plan_image(const Image *img) {
+  if (!check_image(img))
+    return 0;
+  for (size_t pos = 0; pos < img->size;) {
+    size_t end = next_chunk(img, pos);
+    if (end <= pos)
+      return 0;
+    pos = end;
+  }
+  return 1;
+}
 static int receive64(uint8_t *data);
 static int transaction(int cmd, const uint8_t *data, size_t len,
                        uint8_t *reply) {
@@ -98,7 +130,7 @@ static int transaction(int cmd, const uint8_t *data, size_t len,
   if (len)
     memcpy(body + 1, data, len);
   size_t total = encode_frame(wire, body, len + 1);
-  if (!total)
+  if (!total || total > 64)
     return -1;
   for (size_t i = 0; i < total; i += 64)
     if (!send64(wire + i))
@@ -130,22 +162,28 @@ static int identify(void) {
 }
 static int install(const Image *img, int initial) {
   uint8_t reply[64];
-  if (initial < 0 || !check_image(img) || !identify() ||
+  if (initial < 0 || !plan_image(img) || !identify() ||
       read_crc(BASE, SIZE) != initial)
     return 0;
+  PROGRESS(1);
   puts("Erasing application. Keep USB connected.");
   if (transaction(2, NULL, 0, reply) < 0)
     return 0;
+  STAR03_DELAY_MS(500);
   for (size_t i = 0, idx = 0; i < img->size; idx++) {
-    size_t end = i;
-    while (end < img->size && end - i + img->data[end] + 5 <= 231)
-      end += img->data[end] + 5;
+    size_t end = next_chunk(img, i);
+    if (idx < 3)
+      printf("Programming chunk %zu (%zu HEX bytes)\n", idx + 1, end - i);
     if (end == i || transaction(3, img->data + i, end - i, reply) < 0)
       return 0;
     i = end;
-    if (idx % 25 == 0)
+    if (idx % 32 == 0)
+      PROGRESS(2 + 94 * i / img->size);
+    STAR03_DELAY_MS(10);
+    if (idx % 100 == 0)
       printf("\rWriting %zu%%   ", 100 * i / img->size);
   }
+  PROGRESS(97);
   int result = read_crc(BASE, SIZE);
   printf("\nExpected %04X, received %04X\n", img->crc, result);
   if (result != img->crc)

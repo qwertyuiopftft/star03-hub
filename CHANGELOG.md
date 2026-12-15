@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added g6n4 and g5 to the browser. Both clients now share eight firmware images and start on g6n4.
+- Switched Windows downloads to a standalone x64 beta. Linux users can flash in Chromium.
+- Added a silent walkthrough and a reduced-motion option for the header illustration.
+
 ## 0.5.2 · 2026-12-14
 
 - Windows opens a desktop launcher and reads the four chip ID bytes directly. A failed run no longer launches a second copy. Physical Windows testing is pending.

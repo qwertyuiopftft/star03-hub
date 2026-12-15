@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Cpath d='M20 42c8-2 12-8 14-18 6 10 6 18 0 24-6 6-14 2-14-6Z' fill='%23e4e4e7'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css?v=29" />
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="hub.css?v=54" />
 </head>
 <body>
   <div class="app">
@@ -38,24 +38,11 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             </button>
             <div class="download-menu" id="downloadMenu" role="menu" hidden>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download>
+              <a class="download-option" role="menuitem" href="downloads/Star03-Hub-x64-beta.exe" download>
                 <span class="download-os">Windows</span>
-                <span class="download-meta" data-i18n="modal.winMeta">ZIP, Python 3.8+</span>
+                <span class="download-meta" data-i18n="modal.winMeta">EXE · x64 · beta</span>
               </a>
-              <a class="download-option" role="menuitem" href="downloads/star03-osu-cfw-v0.5.2-linux.tar.gz" download>
-                <span class="download-os">Linux</span>
-                <span class="download-meta" data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</span>
-              </a>
-              <button class="download-option is-disabled" type="button" role="menuitem" aria-disabled="true" disabled>
-                <span class="download-os">macOS</span>
-                <span class="download-soon" data-i18n="download.soon">coming soon</span>
-              </button>
-              <a class="download-option" role="menuitem" href="downloads/star03-offline.zip" download><span class="download-os" data-i18n="hub.offline">Offline site</span><span class="download-meta">ZIP · Python 3.8+</span></a>
-              <div class="download-divider" role="separator"></div>
-              <button class="download-option" id="nativeBtn" type="button" role="menuitem">
-                <span class="download-os" data-i18n="download.native">Native flasher</span>
-                <span class="download-meta" data-i18n="download.nativeMeta">all builds</span>
-              </button>
+              <button class="download-option" type="button" role="menuitem" id="linuxBrowser"><span class="download-os">Linux</span><span class="download-meta" data-i18n="linux.web">Chrome / Chromium</span></button>
             </div>
           </div>
         </div>
@@ -72,18 +59,20 @@
 
     <main class="container app-main" id="deviceCard" data-mode="empty">
       <section class="app-header">
+        <canvas class="hero-tablet" width="960" height="880" aria-hidden="true"></canvas>
         <div class="app-heading">
           <div class="kicker">STAR 03 V2　/　M708 V2</div>
           <h1 id="cardTitle" data-i18n="empty.title">Tablet not connected</h1>
           <p id="cardText" data-i18n="empty.body">XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.</p>
         </div>
         <div class="app-header-actions">
-          <div id="winStart" hidden><a class="btn btn-primary" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download data-i18n="hub.win"></a><p data-i18n="hub.setup"></p></div>
+          <div id="winStart" hidden><a class="btn btn-primary" href="downloads/Star03-Hub-x64-beta.exe" download data-i18n="hub.win"></a><p data-i18n="hub.setup">Standalone EXE for x64. Requires WinUSB on bootloader interface 28BD:1227 MI_00.</p></div>
           <button class="btn btn-primary connect-btn" id="connectBtn" type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7V3m6 4V3M8 7h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V7Zm4 11v3"/></svg>
             Connect device
           </button>
         </div>
+        <a class="watch-guide" href="#setup-video"><span aria-hidden="true">▶</span><span data-i18n="film.watch">Watch setup</span> · 0:45</a>
       </section>
 
       <div class="success-banner" id="successBanner" role="status" aria-live="polite" hidden>
@@ -125,8 +114,8 @@
               </div>
               <p class="runtime-hint" id="runtimeHint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
               <div class="runtime-windows" id="runtimeWindows" hidden>
-                <p class="runtime-hint" data-i18n="runtime.winNote">WebUSB cannot switch this HID tablet to DFU on Windows. Download the native flasher: flash.bat enters DFU and flashes the firmware by itself.</p>
-                <a class="btn btn-ghost runtime-windows-btn" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download data-i18n="runtime.winDownload">Download Windows flasher</a>
+                <p class="runtime-hint" data-i18n="runtime.winNote">Use the Windows app to enter bootloader mode.</p>
+                <a class="btn btn-ghost runtime-windows-btn" href="downloads/Star03-Hub-x64-beta.exe" download data-i18n="runtime.winDownload">Download Windows flasher</a>
               </div>
             </div>
           </div>
@@ -148,6 +137,16 @@
           </div>
         </section>
       </div>
+
+      <section id="setup-video" class="setup-film" aria-labelledby="setup-title">
+        <video controls playsinline preload="none" poster="media/setup.webp" src="media/setup.mp4?v=52" aria-labelledby="setup-title"></video>
+        <div>
+          <small>WINDOWS x64　/　00:45</small>
+          <h2 id="setup-title" data-i18n="film.title">Installing firmware</h2>
+          <p data-i18n="film.body">A silent walkthrough of the Windows app, from profile selection to the final check. The installation is simulated and sped up. This beta still needs testing on hardware.</p>
+          <a class="btn btn-ghost" href="downloads/Star03-Hub-x64-beta.exe" download data-i18n="hub.win">Download for Windows · beta</a>
+        </div>
+      </section>
 
       <footer class="footer">
         <!-- Donations hidden until real links are ready. -->
@@ -199,10 +198,7 @@
       <h2 id="modalTitle" data-i18n="modal.title">Native flasher</h2>
       <p class="modal-sub" data-i18n="modal.sub">For systems where WebUSB cannot switch the tablet to DFU.</p>
       <div class="modal-links">
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-windows.zip" download><span>Windows</span><small data-i18n="modal.winMeta">ZIP, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-linux.tar.gz" download><span>Linux</span><small data-i18n="modal.linuxMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-macos.tar.gz" download><span>macOS</span><small data-i18n="modal.macMeta">tar.gz, Python 3.8+</small></a>
-        <a class="modal-link" href="downloads/star03-osu-cfw-v0.5.2-universal.zip" download><span data-i18n="modal.universal">Universal</span><small data-i18n="modal.allMeta">ZIP, all platforms</small></a>
+        <a class="modal-link" href="downloads/Star03-Hub-x64-beta.exe" download><span>Windows</span><small data-i18n="modal.winMeta">EXE · x64 · beta</small></a>
       </div>
       <div class="modal-note" data-i18n-html="modal.browserNote">
         <strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.
@@ -236,11 +232,11 @@
 
       <div class="guide-panel" data-guide-panel="win" role="tabpanel">
         <ol class="guide-list">
-          <li data-i18n="guide.win1">Install Python 3.8+ (enable “Add Python to PATH”), download the Windows archive and extract it.</li>
-          <li data-i18n="guide.win2">Run flash.bat and click Check tablet.</li>
-          <li data-i18n="guide.win3">Select p8 for raw input with pressure. Lift the pen before checking.</li>
-          <li data-i18n="guide.win4">Stop if the revision cannot be verified.</li>
-          <li data-i18n="guide.win5">The browser cannot enter DFU on Windows. After a manual xppen-tools.exe dfu --runtime-pid 0907 you can still click “Already in DFU” on this page.</li>
+          <li data-i18n="guide.win1">Check the board revision. Close tablet drivers and connect one tablet.</li>
+          <li data-i18n="guide.win2">WinUSB is required only on 28BD:1227 MI_00 in bootloader mode. Leave normal HID drivers in place.</li>
+          <li data-i18n="guide.win3">Keep the pen at least 5 cm away. Open Star03 Hub, select a profile and click Check tablet.</li>
+          <li data-i18n="guide.win4">Stop if verification fails or the chip ID differs from 0x26A02053.</li>
+          <li data-i18n="guide.win5">Review the profile, click Install firmware and confirm. Keep USB connected and the pen away until restart.</li>
         </ol>
       </div>
 
@@ -260,12 +256,12 @@ sudo udevadm control --reload-rules</code></pre>
         <p class="guide-note" data-i18n="guide.linuxNote">The rule is written to /etc/udev/rules.d/70-star03-browser.rules. If you already have a 70-wacom-browser.rules, you can append these lines to it instead.</p>
       </div>
 
-      <p class="guide-note" data-i18n="guide.macos">macOS: WebHID/WebUSB is not supported for this tablet yet. Use the native flasher when the macOS build is available.</p>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=49"></script>
+  <script src="hero.js?v=1"></script>
+  <script src="app.js?v=54"></script>
 </body>
 </html>

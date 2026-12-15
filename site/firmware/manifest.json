@@ -9,18 +9,18 @@
   },
   "profiles": [
     {
-      "key": "p8",
-      "title": "p8 — 998 Hz RAW + Pressure",
-      "desc": "Daily driver: 998.2 Hz, 99.3% 1 ms, 0 drops >5 ms, pressure 1/128, RAW.",
-      "file": "p8.b64",
-      "crc": 236,
-      "crc_hex": "0x00EC",
+      "key": "g6n4",
+      "title": "g6n4 / 4 XY samples · raw",
+      "desc": "4 XY samples · raw",
+      "file": "g6n4.b64",
+      "crc": 19372,
+      "crc_hex": "0x4BAC",
       "records": 6403,
       "stream_bytes": 134419
     },
     {
       "key": "g6speed",
-      "title": "g6speed / Raw XY + pressure (beta)",
+      "title": "g6speed / Fast XY · raw + pressure",
       "desc": "Experimental. No temporal smoothing. Jitter varies by position.",
       "file": "g6speed.b64",
       "crc": 58534,
@@ -29,8 +29,28 @@
       "stream_bytes": 134419
     },
     {
+      "key": "g5",
+      "title": "g5 / 6 XY samples · raw",
+      "desc": "6 XY samples · raw",
+      "file": "g5.b64",
+      "crc": 41378,
+      "crc_hex": "0xA1A2",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
+      "key": "p8",
+      "title": "p8 / Raw coordinates + pressure",
+      "desc": "Daily driver: 998.2 Hz, 99.3% 1 ms, 0 drops >5 ms, pressure 1/128, RAW.",
+      "file": "p8.b64",
+      "crc": 236,
+      "crc_hex": "0x00EC",
+      "records": 6403,
+      "stream_bytes": 134419
+    },
+    {
       "key": "p9",
-      "title": "p9 — 1000 Hz Pure-OSU",
+      "title": "p9 / Pressure on demand",
       "desc": "Pure osu: 1000.2 Hz, 99.5% 1 ms, 0 drops >5 ms, pressure on demand, RAW.",
       "file": "p9.b64",
       "crc": 47200,
@@ -40,7 +60,7 @@
     },
     {
       "key": "p12",
-      "title": "p12 — Light Smoothing (experimental)",
+      "title": "p12 / Light smoothing",
       "desc": "Light EMA α=32: 988 Hz, frame-to-frame jitter 0.012 mm. Experimental; adds ~8 ms lag.",
       "file": "p12.b64",
       "crc": 26546,
@@ -50,7 +70,7 @@
     },
     {
       "key": "v10",
-      "title": "v10 — Safe rollback",
+      "title": "v10 / Earlier custom firmware",
       "desc": "Proven 380 Hz baseline, 0 drops.",
       "file": "v10.b64",
       "crc": 55039,
@@ -60,7 +80,7 @@
     },
     {
       "key": "stock",
-      "title": "stock — Factory firmware",
+      "title": "stock / Factory firmware",
       "desc": "Factory UG901_BPU1006_V11, ~266 Hz. Recovery image.",
       "file": "stock.b64",
       "crc": 53861,

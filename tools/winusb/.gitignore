@@ -1,0 +1,6 @@
+images.h
+/test
+*.exe
+*.log
+/frames/
+/cover.png

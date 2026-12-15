@@ -1,7 +1,18 @@
-# Star03 WinUSB beta
+# Star03 HUB for Windows x64
 
-This standalone x64 console build targets one specific Windows setup. The normal tablet uses HID. The bootloader needs WinUSB on 28BD:1227 MI_00 with interrupt endpoints 01 and 81. The program does not install drivers. Keep other tablets disconnected and close tablet drivers.
+[Download the beta](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Installation and compatibility](../../README.md)
 
-Build with `bash tools/winusb/build.sh` on Linux with Node, a C compiler and Zig. The executable in `build/winusb` embeds the six website images. Run it, select a profile, lift the pen 5 cm and type CHECK. The tablet may restart into DFU. Cancelling at the second prompt leaves it there. Only typing the displayed FLASH phrase authorizes an update. Keep USB connected throughout. If an error occurs after erase, save the output and leave the tablet connected for recovery.
+The app uses HID to request bootloader mode, then WinUSB on 28BD:1227 MI_00. Leave the runtime HID interfaces alone. The app does not install drivers. Checking the tablet can leave it in bootloader mode if you cancel. Writing requires the separate **Install firmware** confirmation.
 
-The v3 diagnostic received a valid status reply on one device. The next diagnostic failed on OUT. The underlying cause remains unknown. Only the initial status request is retried. The test harness simulates the protocol and cannot establish USB reliability or bootloader behavior. A physical Windows flash has not been verified.
+## Build from the repository
+
+- Windows with Node.js and Zig on PATH — run `tools\winusb\build-windows.cmd`.
+- Linux with Node.js, Zig and a C compiler — run `bash tools/winusb/build.sh`.
+
+Both builds generate the embedded image table from [the web catalog](../../site/firmware/manifest.json), run the protocol tests and produce `tools/winusb/Star03-Hub.exe`. The executable runs without Node.js or Python. See [SHA256SUMS.txt](../../site/downloads/SHA256SUMS.txt) for the hosted binary.
+
+## Test coverage
+
+Run `node tools/test_hub.cjs` from the repository root for browser image validation and simulated chip checks. The native build runs eight simulated cases per image. The optional Linux command `bash tools/winusb/build.sh video` uses Wine to capture simulated screens without opening USB.
+
+A Windows diagnostic received a valid STATUS reply. Another run failed with OUT error 31. The cause remains unknown. The simulated tests cannot verify physical WinUSB transfers.

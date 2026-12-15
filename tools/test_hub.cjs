@@ -9,8 +9,12 @@ const api = vm.runInNewContext([
   section('  function writeU32LE(', '  // ---'),
   'const logLine=()=>{}, t = key => key; ({splitRecords,validateImage,checkChip,crc16})'
 ].join('\n'));
+const catalog = require('../site/firmware/manifest.json').profiles;
+const fallback = JSON.parse(src.split('const FALLBACK_PROFILES = ')[1].split(';')[0].replace(/,\s*]/, ']'));
+assert.deepEqual(fallback, catalog.map(({key,file,crc,crc_hex})=>({key,file,crc,crc_hex})));
+assert.equal(catalog[0].key, 'g6n4');
 (async()=>{
-for(const p of require('../site/firmware/manifest.json').profiles){
+for(const p of catalog){
  const data = Buffer.from(fs.readFileSync('site/firmware/'+p.file,'utf8'),'base64');
  const records = api.splitRecords(data);
  api.validateImage(records,p);

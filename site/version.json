@@ -1,17 +1,11 @@
 {
-  "version": "0.5.4",
-  "date": "2026-12-16",
+  "version": "0.5.5",
+  "date": "2026-12-17",
   "url": "",
   "repo": "https://github.com/qwertyuiopftft/star03-hub",
   "notes": {
-    "en": [
-      "The browser and Windows app now offer two profiles, g6n4 and g6speed."
-    ],
-    "ru": [
-      "На сайте и в приложении для Windows остались два профиля — g6n4 и g6speed."
-    ],
-    "zh": [
-      "网页及 Windows 应用仅提供 g6n4 和 g6speed 两种配置。"
-    ]
+    "en": ["Save the current firmware as a local HEX file before installing a Hub profile."],
+    "ru": ["Перед первой установкой Hub текущая прошивка сохраняется в локальный HEX-файл."],
+    "zh": ["首次安装 Hub 固件前会将当前固件备份为本地 HEX 文件。"]
   }
 }

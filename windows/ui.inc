@@ -1,229 +1,292 @@
-#include <math.h>
-#define BG RGB(20, 19, 26)
-#define FG RGB(249, 248, 253)
-#define DIM RGB(188, 186, 200)
-#define ACC RGB(214, 255, 88)
-#define LAV RGB(192, 173, 255)
-#define RULE RGB(57, 55, 67)
-#define WARN RGB(255, 184, 124)
-static void box(HDC c, int x, int y, int w, int h, COLORREF color, int radius) {
-  HBRUSH b = CreateSolidBrush(color);
-  HGDIOBJ old = SelectObject(c, b),
-          pen = SelectObject(c, GetStockObject(NULL_PEN));
-  RoundRect(c, x, y, x + w + 1, y + h + 1, radius * 2, radius * 2);
-  SelectObject(c, old);
-  SelectObject(c, pen);
-  DeleteObject(b);
-}
-// Render glyphs at triple size and average coverage, including on systems
-// where GDI font smoothing is disabled. Each label sits on a flat fill.
-static void label(HDC c, int x, int y, int sz, int weight, COLORREF ink,
-                  const char *s) {
-  enum { scale = 3 };
-  HDC dc = CreateCompatibleDC(c);
-  HFONT f = CreateFontA(-sz * scale, 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET,
-                        0, 0, NONANTIALIASED_QUALITY, 0, "Segoe UI");
-  HGDIOBJ old = SelectObject(dc, f);
-  SIZEL size = {0};
-  int len = (int)strlen(s);
-  GetTextExtentPoint32A(dc, s, len, &size);
-  int w = (size.cx + scale - 1) / scale, h = (size.cy + scale - 1) / scale;
-  BITMAPINFO bi = {0};
-  bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-  bi.bmiHeader.biWidth = w * scale;
-  bi.bmiHeader.biHeight = -h * scale;
-  bi.bmiHeader.biPlanes = 1;
-  bi.bmiHeader.biBitCount = 32;
-  uint32_t *pixels = NULL;
-  HBITMAP bmp =
-      CreateDIBSection(dc, &bi, DIB_RGB_COLORS, (void **)&pixels, NULL, 0);
-  if (bmp) {
-    HGDIOBJ prev = SelectObject(dc, bmp);
-    COLORREF bg = GetPixel(c, x, y);
-    SetTextColor(dc, ink);
-    SetBkColor(dc, bg);
-    RECT r = {0, 0, w * scale, h * scale};
-    ExtTextOutA(dc, 0, 0, ETO_OPAQUE, &r, s, len, NULL);
-    GdiFlush();
-    for (int j = 0; j < h; j++)
-      for (int i = 0; i < w; i++) {
-        unsigned red = 4, green = 4, blue = 4;
-        for (int row = 0; row < scale; row++)
-          for (int col = 0; col < scale; col++) {
-            uint32_t v =
-                pixels[(j * scale + row) * w * scale + i * scale + col];
-            red += (v >> 16) & 255;
-            green += (v >> 8) & 255;
-            blue += v & 255;
-          }
-        pixels[j * w + i] = (red / 9 << 16) | (green / 9 << 8) | (blue / 9);
-      }
-    bi.bmiHeader.biWidth = w;
-    bi.bmiHeader.biHeight = -h;
-    SetDIBitsToDevice(c, x, y, w, h, 0, 0, 0, h, pixels, &bi, DIB_RGB_COLORS);
-    SelectObject(dc, prev);
-    DeleteObject(bmp);
+#include "paint.h"
+enum {
+  ACTION = 4,
+  MINI = 7,
+  EXIT_APP = 8,
+  COPY = 9,
+  PAD = 10,
+  REPLAY = 11,
+  HELP = 12,
+  CONTROLS
+};
+enum { FRAME_TICK = 1, USB_REFRESH, COPY_TIMEOUT };
+static double hot[CONTROLS], pick, phase;
+static int linkMode = -1, checkStep, help, animate = 1;
+static ULONGLONG lastTick;
+#include "scene.h"
+
+static int busy(void) { return state == CHECK || state == WRITE; }
+static void repaint(void) {
+  if (!win)
+    return;
+  // A burst of progress messages must not keep deferring the next tick.
+  if (!lastTick) {
+    lastTick = GetTickCount64();
+    SetTimer(win, FRAME_TICK, 16, NULL);
   }
-  SelectObject(dc, old);
-  DeleteObject(f);
-  DeleteDC(dc);
+  InvalidateRect(win, NULL, FALSE);
 }
-// Sample the edges of a continuous rounded track at subpixel positions.
-static void meter(HDC c, int x, int y, double value) {
-  enum { width = 448, height = 10 };
-  uint32_t pixels[height][width];
-  for (int j = 0; j < height; j++) {
-    double dy = j + 0.5 - height / 2.;
-    double edge = height / 2. - sqrt(25. - dy * dy);
-    for (int i = 0; i < width; i++) {
-      double cover = fmin(1., fmax(0., fmin(i + 1. - edge, width - i - edge)));
-      double fill = fmin(1., fmax(0., width * value / 100. - i));
-      double rest = cover * (1. - fill), active = cover * fill,
-             base = 1. - cover;
-      unsigned r = 20 * base + 57 * rest + 214 * active;
-      unsigned g = 19 * base + 55 * rest + 255 * active;
-      unsigned b = 26 * base + 67 * rest + 88 * active;
-      pixels[j][i] = (r << 16) | (g << 8) | b;
+static void restart_ink(void) {
+  points = 0;
+  replay = animate ? 0 : 1;
+  repaint();
+}
+static double chase(double now, double goal, double rate) {
+  double d = goal - now;
+  return fabs(d) <= rate ? goal : now + (d < 0 ? -rate : rate);
+}
+static void tick(void) {
+  ULONGLONG now = GetTickCount64();
+  double dt = fmin((now - lastTick) / 1000., .08);
+  lastTick = now;
+  int more = busy() && animate;
+  if (animate)
+    phase = fmod(phase + dt * 5, TAU);
+  for (int i = 0; i < CONTROLS; i++) {
+    double target = hover == i;
+    hot[i] = chase(hot[i], target, animate ? dt * 8 : 1);
+    more |= hot[i] != target;
+  }
+  pick = chase(pick, slot, animate ? dt * 6.5 : 1);
+  if (state == READY)
+    replay = unit(replay + dt / (slot ? .78 : 1.18));
+  if (state == WRITE) {
+    shown = animate ? shown + (pct - shown) * fmin(1., dt * 16) : pct;
+    if (fabs(shown - pct) < .05)
+      shown = pct;
+  }
+  more |= pick != slot || (state == READY && replay < 1.) ||
+          (state == WRITE && shown != pct);
+  if (!more) {
+    KillTimer(win, FRAME_TICK);
+    lastTick = 0;
+  }
+  if (!IsIconic(win))
+    InvalidateRect(win, NULL, FALSE);
+}
+static void checkmark(int x, int y, Color k) {
+  line(x - 4.7, y, x - 1.3, y + 3.4, 2, k);
+  line(x - 1.3, y + 3.4, x + 5.2, y - 3.8, 2, k);
+}
+static void caption(void) {
+  box(849, 7, 40, 34, tint(BG, RULE, hot[MINI]), 6);
+  box(891, 7, 43, 34, tint(BG, 0xb73350, hot[EXIT_APP]), 6);
+  line(863, 24, 875, 24, 1.6, DIM);
+  Color cross = busy() ? 0x666371 : FG;
+  line(906, 18, 918, 30, 1.7, cross);
+  line(906, 30, 918, 18, 1.7, cross);
+}
+static void steps(void) {
+  const char *names[] = {"Profile", "Check", "Install"};
+  int selected = state == READY                      ? 0
+                 : state == CHECK || state == REVIEW ? 1
+                 : state == ERR && !destructive      ? 1
+                                                     : 2;
+  for (int i = 0; i < 3; i++) {
+    int x = 465 + 115 * i, done = i < selected || state == DONE;
+    Color k = done ? ACC : i == selected ? LAV : DIM;
+    if (done)
+      checkmark(x, 31, k);
+    else {
+      circle(x, 31, 9.5, i == selected ? LAV : RULE);
+      centered(x, 22, 14, 700, i == selected ? INK : FG,
+               i == 0   ? "1"
+               : i == 1 ? "2"
+                        : "3");
     }
-  }
-  BITMAPINFO bi = {0};
-  bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-  bi.bmiHeader.biWidth = width;
-  bi.bmiHeader.biHeight = -height;
-  bi.bmiHeader.biPlanes = 1;
-  bi.bmiHeader.biBitCount = 32;
-  SetDIBitsToDevice(c, x, y, width, height, 0, 0, 0, height, pixels, &bi,
-                    DIB_RGB_COLORS);
-}
-static void caption(HDC c) {
-  if (hover == 7)
-    box(c, 849, 7, 40, 34, RULE, 7);
-  if (hover == 8)
-    box(c, 891, 7, 43, 34, RGB(159, 52, 73), 7);
-  box(c, 863, 24, 12, 2, hover == 7 ? FG : DIM, 0);
-  for (int i = 0; i < 12; i++) {
-    box(c, 906 + i, 18 + i, 2, 2, hover == 8 ? FG : DIM, 0);
-    box(c, 917 - i, 18 + i, 2, 2, hover == 8 ? FG : DIM, 0);
+    label(x + 16, 21, 16, 700, k, names[i]);
+    if (i < 2)
+      line(x + 73, 31, x + 93, 31, 1.4, RULE);
   }
 }
-static void draw(HDC c) {
-  char s[128];
-  SetBkMode(c, TRANSPARENT);
-  box(c, 416, 0, W - 416, H, BG, 0);
-  BITMAPINFO bi = {0};
-  bi.bmiHeader.biSize = 40;
-  bi.bmiHeader.biWidth = 416;
-  bi.bmiHeader.biHeight = -608;
-  bi.bmiHeader.biPlanes = 1;
-  bi.bmiHeader.biBitCount = 24;
-  SetDIBitsToDevice(c, 0, 0, 416, 608, 0, 0, 0, 608, art_raw, &bi,
-                    DIB_RGB_COLORS);
-  caption(c);
-  const int x = 456, w = 448;
-  if (state == READY) {
-    label(c, x, 30, 32, 700, FG, "Choose firmware");
-    label(c, x, 84, 16, 500, DIM, "XP-Pen Star 03 V2    /    UG901_BPU1006_V11");
-    box(c, x, 115, w, 1, RULE, 0);
-    for (int i = 0; i < (int)NIMAGES; i++) {
-      int y = ROW_TOP + i * ROW_HEIGHT, sel = slot == i;
-      COLORREF fill = sel ? RGB(47, 43, 63) : hover == i ? RGB(35, 33, 45) : BG;
-      box(c, x - 9, y, w + 18, ROW_HEIGHT - 6, fill, 9);
-      box(c, x + 6, y + 30, 20, 20, sel ? LAV : DIM, 10);
-      box(c, x + 8, y + 32, 16, 16, fill, 8);
-      if (sel)
-        box(c, x + 11, y + 35, 10, 10, LAV, 5);
-      label(c, x + 42, y + 14, 20, 700, sel ? LAV : FG, profiles[i].name);
-      label(c, x + 42, y + 43, 15, 400, DIM, desc[i]);
-      snprintf(s, sizeof s, "0x%04X", profiles[i].crc);
-      label(c, x + 368, y + 30, 15, 500, DIM, s);
-    }
-    box(c, x, 318, w, 1, RULE, 0);
-    label(c, x, 344, 18, 600, FG, "Before you start");
-    label(c, x, 378, 15, 400, DIM, "Connect one tablet. Use WinUSB only on the");
-    label(c, x, 401, 15, 400, DIM, "bootloader interface 28BD:1227 MI_00.");
-    label(c, x, 444, 16, 600, FG,
-          "Close tablet drivers and lift the pen at least 5 cm.");
-    label(c, x, 469, 15, 400, DIM,
-          "The check restarts your tablet in bootloader mode.");
+static void choices(void) {
+  label(456, 69, 35, 700, FG, "Choose firmware");
+  for (int i = 0; i < 2; i++) {
+    int y = ROW_TOP + i * ROW_HEIGHT;
+    double weight = smooth(i ? pick : 1 - pick);
+    Color fill = tint(tint(BG, 0x23222c, hot[i]),
+                      tint(0x302b41, 0x3a3451, hot[i]), weight);
+    if (pressed == i)
+      fill = tint(fill, LAV, .13);
+    Color edge = tint(tint(RULE, 0x777386, hot[i]), LAV, weight);
+    box(456, y, 448, 76, edge, 9);
+    box(457, y + 1, 446, 74, fill, 8);
+    circle(483, y + 38, 10.5, tint(DIM, LAV, weight));
+    circle(483, y + 38, 8.8, tint(fill, LAV, weight));
+    if (weight > 0)
+      checkmark(483, y + 38, tint(tint(fill, LAV, weight), INK, weight));
+    label(508, y + 11, 22, 700, tint(FG, LAV, weight), profiles[i].name);
+    label(508, y + 40, 17, 400, DIM, desc[i]);
+    char code[16];
+    snprintf(code, sizeof code, "0x%04X", profiles[i].crc);
+    label(825, y + 27, 16, 400, DIM, code);
+  }
+  box(456, 318, 448, 1, RULE, 0);
+  if (help) {
+    label(456, 338, 21, 700, FG, "WinUSB setup");
+    label(456, 373, 17, 400, DIM,
+          "In Zadig, choose Options > List All Devices.");
+    label(456, 400, 17, 400, DIM,
+          "Select the bootloader with USB ID 28BD 1227,");
+    label(456, 427, 17, 400, DIM, "interface 0 (MI_00). Choose WinUSB.");
+    label(456, 458, 17, 700, WARN,
+          "Leave 28BD 0907 and other interfaces alone.");
   } else {
-    const char *title = state == CHECK    ? "Checking tablet"
+    label(456, 338, 21, 700, FG, "Before you start");
+    label(456, 373, 18, 400, DIM,
+          "Close tablet drivers and move the pen 5 cm away.");
+    label(456, 400, 18, 400, DIM,
+          "Checking restarts the tablet in bootloader mode.");
+    label(456, 440, 17, 700, linkMode == 3 ? WARN : FG,
+          linkMode == 3   ? "Disconnect extra tablets to continue."
+          : linkMode == 0 ? "Connect one XP-Pen Star 03 V2 by USB."
+                          : "WinUSB is required on 28BD:1227 MI_00.");
+    label(456, 465, 16, 400, DIM, "Supported revision   /   UG901_BPU1006_V11");
+  }
+}
+static void task(int y, const char *text, int mode) {
+  Color k = mode < 0 ? ACC : mode == 0 ? LAV : RULE;
+  if (mode < 0) {
+    circle(469, y, 10, k);
+    checkmark(469, y, INK);
+  } else if (mode == 0)
+    arc(469, y, 9, phase, TAU * .73, 2.4, k);
+  else {
+    circle(469, y, 9, k);
+    circle(469, y, 7, BG);
+  }
+  label(497, y - 12, 19, mode == 0 ? 700 : 400, mode == 0 ? FG : DIM, text);
+}
+static void details(void) {
+  char text[128];
+  const char *heading = state == CHECK && backupProgress >= 0
+                            ? "Saving a backup"
+                        : state == CHECK  ? "Checking tablet"
                         : state == REVIEW ? "Ready to install"
                         : state == WRITE  ? "Installing firmware"
-                        : state == DONE   ? "All done"
+                        : state == DONE   ? "Firmware installed"
                         : state == LINK   ? "Waiting for USB"
                                           : "Update stopped";
-    label(c, x, 34, 34, 700, FG, title);
-    snprintf(s, sizeof s, "%s    /    Image CRC 0x%04X", selected()->name,
-             selected()->crc);
-    label(c, x, 96, 17, 600, LAV, s);
-    box(c, x, 139, w, 1, RULE, 0);
-    if (state == WRITE || state == DONE) {
-      int p = state == DONE ? 100 : pct;
-      snprintf(s, sizeof s, "%d%%", p);
-      label(c, x, 161, 86, 700, ACC, s);
-      meter(c, x, 301, state == DONE ? 100 : shown);
-      label(c, x, 376, 19, 600, FG,
-            state == DONE ? "CRC verified. Tablet reconnected."
-            : pct < 2     ? "Preparing flash memory"
-            : pct < 97    ? "Writing firmware"
-            : pct < 99    ? "Verifying the device CRC"
-                          : "Waiting for USB");
-      label(c, x, 414, 16, 400, DIM,
-            state == DONE ? "Restart your driver and test the pen."
-                          : "Leave the pen aside and keep USB connected.");
-    } else if (state == REVIEW) {
-      label(c, x, 175, 17, 500, DIM, "Verified chip ID");
-      label(c, x + 266, 175, 18, 600, ACC, "0x26A02053");
-      label(c, x, 227, 17, 500, DIM, "Current CRC");
-      snprintf(s, sizeof s, "0x%04X", oldcrc);
-      label(c, x + 266, 227, 18, 600, FG, s);
-      label(c, x, 279, 17, 500, DIM, "Interface");
-      label(c, x + 266, 279, 18, 600, FG, "WinUSB");
-      box(c, x, 333, w, 1, RULE, 0);
-      label(c, x, 363, 17, 600, WARN,
-            "This will replace your current firmware.");
-      label(c, x, 402, 15, 400, DIM,
-            "Keep USB connected and leave the pen aside.");
-      label(c, x, 427, 15, 400, DIM,
-            "Closing now leaves the tablet in DFU mode.");
-    } else {
-      label(c, x, 203, 17, 600, state == ERR ? WARN : FG,
-            state == CHECK  ? "Opening the bootloader and verifying the chip."
-            : state == LINK ? "CRC matched. The tablet has not reconnected."
-                            : errorText);
-      label(c, x, 250, 16, 400, DIM,
-            state == CHECK ? "The tablet will restart. Keep the pen away."
-            : state == ERR ? "Copy the log below for troubleshooting."
-                           : "Keep USB connected. Check the tablet driver.");
-      if (state == ERR)
-        label(c, x, 352, 16, 600, destructive ? WARN : LAV,
-              destructive ? "Erase requested. Keep USB connected for recovery."
-                          : "No erase sent.");
-      if (state == ERR && usbError[0])
-        label(c, x, 297, 16, 600, WARN, usbError);
+  label(456, 69, 35, 700, FG, heading);
+  snprintf(text, sizeof text, "%s    /    CRC 0x%04X", selected()->name,
+           selected()->crc);
+  label(456, 121, 18, 700, LAV, text);
+  box(456, 161, 448, 1, RULE, 0);
+  if (state == CHECK && backupProgress >= 0) {
+    snprintf(text, sizeof text, "%d%%", 100 * backupProgress / SIZE);
+    label(454, 178, 60, 700, ACC, text);
+    box(456, 266, 448, 8, RULE, 4);
+    int edge = 448 * backupProgress / SIZE;
+    if (edge)
+      box(456, 266, edge, 8, ACC, edge < 8 ? edge / 2 : 4);
+    label(456, 310, 19, 700, FG, "Reading the current firmware");
+    label(456, 348, 17, 400, DIM,
+          "This can take over an hour. Keep USB connected.");
+    label(456, 376, 17, 400, DIM, "The tablet will reconnect many times.");
+    label(456, 426, 17, 700, LAV, "Documents / Star03 Backups");
+  } else if (state == CHECK) {
+    const char *names[] = {"Open the bootloader", "Verify the chip",
+                           "Read the current firmware CRC",
+                           "Reconnect for installation"};
+    for (int i = 0; i < 4; i++)
+      task(207 + 51 * i, names[i], i - checkStep);
+    label(456, 434, 18, 400, DIM,
+          "Keep USB connected while the tablet restarts.");
+  } else if (state == REVIEW) {
+    const char *names[] = {"Chip ID", "Current CRC", "Interface"};
+    snprintf(text, sizeof text, "0x%04X", oldcrc);
+    for (int i = 0; i < 3; i++) {
+      label(456, 190 + 49 * i, 18, 400, DIM, names[i]);
+      label(676, 190 + 49 * i, 18, 700, FG,
+            i == 0   ? "0x26A02053"
+            : i == 1 ? text
+                     : "WinUSB");
+      checkmark(888, 202 + 49 * i, ACC);
     }
-  }
-  int busy = state == CHECK || state == WRITE;
-  box(c, x, 515, w, 51, busy ? RULE : hover == 4 ? RGB(232, 255, 156) : ACC, 8);
-  const char *action = state == READY    ? "Check tablet"
-                       : state == REVIEW ? "Install firmware"
-                       : busy            ? "Please wait"
-                                         : "Close";
-  label(c,
-        x + (state == READY    ? 156
-             : state == REVIEW ? 148
-             : busy            ? 171
-                               : 202),
-        529, 18, 700, busy ? DIM : BG, action);
-  if (state == READY || state == REVIEW) {
-    box(c, x + 286, 540, 18, 2, BG, 0);
-    for (int j = 0; j < 8; j++) {
-      box(c, x + 295 + j, 533 + j, 2, 2, BG, 0);
-      box(c, x + 295 + j, 547 - j, 2, 2, BG, 0);
+    if (backupState == 2)
+      label(456, 321, 16, 700, ACC, "HEX saved in Documents / Star03 Backups");
+    box(456, 348, 448, 1, RULE, 0);
+    label(456, 367, 19, 700, WARN,
+          oldcrc == selected()->crc
+              ? "This version is already installed."
+              : "This will replace your current firmware.");
+    label(456, 404, 18, 400, DIM, "Keep USB connected and the pen away.");
+    label(456, 431, 18, 400, DIM,
+          "Closing now leaves the tablet in bootloader mode.");
+  } else if (state == WRITE || state == DONE) {
+    int done = state == DONE;
+    snprintf(text, sizeof text, "%d%%", done ? 100 : pct);
+    label(454, 172, 71, 700, ACC, text);
+    box(456, 272, 448, 8, RULE, 4);
+    int edge = (int)(448 * (done ? 1 : unit(shown / 100.)));
+    if (edge >= 1)
+      box(456, 272, edge, 8, ACC, edge < 8 ? edge / 2 : 4);
+    int stage = done ? 3 : pct < 97 ? 0 : pct < 99 ? 1 : 2;
+    task(324, pct < 2 && !done ? "Prepare flash memory" : "Write firmware",
+         0 - stage);
+    task(368, "Verify CRC", 1 - stage);
+    task(412, "Reconnect tablet", 2 - stage);
+    label(456, 459, 18, 400, DIM,
+          done ? "Restart your driver and test the pen."
+               : "Keep USB connected and the pen away.");
+  } else {
+    label(456, 201, 18, 700, state == ERR ? WARN : FG,
+          state == ERR ? errorText : "CRC matched. Waiting for the tablet.");
+    if (state == ERR && *usbError) {
+      int sz = 17;
+      while (sz > 12 && glyphs(usbError, sz, 400)->w > 448)
+        sz--;
+      label(456, 246, sz, 400, WARN, usbError);
     }
+    label(456, 298, 18, 400, DIM,
+          state == ERR ? "Copy the log for troubleshooting."
+                       : "Check the tablet driver and USB cable.");
+    if (state == ERR)
+      label(456, 358, 17, 700, destructive ? WARN : LAV,
+            destructive ? "Erase requested. Keep USB connected for recovery."
+                        : "No erase sent.");
   }
-  if (state == DONE || state == LINK || state == ERR || state == REVIEW)
-    label(c, x + 361, 576, 15, 600, hover == 9 ? FG : LAV,
+}
+static void draw(void) {
+  scene();
+  box(416, 0, W - 416, H, BG, 0);
+  caption();
+  steps();
+  if (state == READY)
+    choices();
+  else
+    details();
+  int waiting =
+      state == READY && (linkMode == 0 || linkMode == 3 || linkMode == -1);
+  int saving = state == CHECK && backupProgress >= 0;
+  int off = (busy() && !saving) || waiting;
+  Color fill = off                 ? RULE
+               : pressed == ACTION ? 0xb2d946
+                                   : tint(ACC, 0xe8ff9c, hot[ACTION]);
+  box(456, 515, 448, 51, fill, 8);
+  const char *action =
+      saving            ? (cancelBackup ? "Cancelling..." : "Cancel backup")
+      : waiting         ? "Waiting for one tablet"
+      : state == READY  ? "Check tablet"
+      : state == REVIEW ? (oldcrc == selected()->crc ? "Reinstall firmware"
+                                                     : "Install firmware")
+      : state == CHECK  ? "Checking tablet"
+      : state == WRITE  ? "Installing firmware"
+                        : "Close";
+  int arrow = !off && (state == READY || state == REVIEW);
+  int width = glyphs(action, 20, 700)->w;
+  int x = 680 - (width + (arrow ? 32 : 0)) / 2;
+  label(x, 528, 20, 700, off ? DIM : INK, action);
+  if (arrow) {
+    int end = x + width + 31;
+    line(end - 15, 540, end, 540, 2, INK);
+    line(end - 6, 534, end, 540, 2, INK);
+    line(end - 6, 546, end, 540, 2, INK);
+  }
+  if (state == READY)
+    label(456, 575, 16, 700, tint(LAV, FG, hot[HELP]),
+          help ? "Back to instructions" : "WinUSB setup");
+  else if (!busy())
+    label(810, 575, 16, 700, tint(LAV, FG, hot[COPY]),
           copied ? "Copied" : "Copy log");
-  label(c, x, 578, 13, 400, DIM, "WinUSB beta    /    DFU interface MI_00");
 }

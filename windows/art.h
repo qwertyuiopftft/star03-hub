@@ -65,6 +65,7 @@ static void tablet(double cx,double cy,double scale,double tilt,double squeeze,d
  for(int i=-10;i<=10;i++)for(int j=-6;j<=6;j++)box(i*12,j*12,.9,.9,0,0xffffff,.22);
  ink(pct,LIME,1.06);
  cairo_restore(c);txt(116,97,7,0xaaa8b5,1,"STAR 03");
+ if(pct<0){cairo_restore(c);return;}
  double x,y;pos(pct,&x,&y);x+=22;
  cairo_user_to_device(c,&x,&y);cairo_restore(c);cairo_device_to_user(c,&x,&y);
  cairo_save(c);cairo_translate(c,x,y);cairo_scale(c,scale,scale);pen(0,0,angle,lift);cairo_restore(c);

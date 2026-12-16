@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#09090b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Cpath d='M20 42c8-2 12-8 14-18 6 10 6 18 0 24-6 6-14 2-14-6Z' fill='%23e4e4e7'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css?v=30" />
-  <link rel="stylesheet" href="hub.css?v=59" />
+  <link rel="stylesheet" href="hub.css?v=60" />
 </head>
 <body>
   <div class="app">
@@ -38,7 +38,7 @@
 
     <div class="update-banner" id="updateBanner" role="status" hidden>
       <div class="container update-inner">
-        <span class="update-text"><strong id="updateVersion">v0.5.4</strong> <span data-i18n="update.available">is available</span></span>
+        <span class="update-text"><strong id="updateVersion">v0.5.5</strong> <span data-i18n="update.available">is available</span></span>
         <button class="update-action" id="updateDetails" type="button" data-i18n="update.whatsNew">What’s new</button>
         <button class="update-close" id="updateClose" type="button" data-i18n-aria-label="update.close" aria-label="Dismiss">×</button>
       </div>
@@ -51,7 +51,7 @@
           <p id="cardText" data-i18n="empty.body">Firmware for UG901_BPU1006_V11. Use Chromium on Linux or the desktop app on Windows.</p>
           <div class="app-header-actions">
             <button class="btn btn-primary connect-btn" id="connectBtn" type="button" hidden>Connect tablet</button>
-            <a id="winStart" class="btn" href="downloads/Star03-Hub-x64-beta.exe?v=054" download>
+            <a id="winStart" class="btn" href="downloads/Star03-Hub-x64-beta.exe?v=055" download>
               <svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>
               <span data-i18n="hub.win">Download for Windows</span>
             </a>
@@ -106,6 +106,11 @@
               <button class="btn btn-ghost" id="cancelStage" type="button" hidden data-i18n="warning.cancel">Cancel</button>
               <button class="btn btn-ghost" id="disconnectBtn" type="button" data-i18n="flash.disconnect">Disconnect</button>
             </div>
+            <button class="btn btn-ghost" id="cancelBackup" type="button" hidden data-i18n="warning.cancel">Cancel</button>
+            <details id="backups" hidden>
+              <summary data-i18n="backup.list">Firmware backups on this browser</summary>
+              <div id="backupList"></div>
+            </details>
             <div id="transfer" hidden>
             <div class="progress" aria-hidden="true"><div class="progress-inner" id="progressBar"></div></div>
             <div class="flash-status" id="flashStatus" role="status">Ready.</div>
@@ -116,12 +121,12 @@
       </div>
 
       <section id="setup-video" class="setup-film" aria-labelledby="setup-title">
-        <video controls playsinline preload="none" poster="media/setup.webp" src="media/setup.mp4?v=54" aria-labelledby="setup-title"></video>
+        <video controls playsinline preload="none" poster="media/setup.webp?v=55" src="media/setup.mp4?v=55" aria-labelledby="setup-title"></video>
         <div>
           <h2 id="setup-title" data-i18n="film.title">Installing on Windows</h2>
           <p data-i18n="film.body"></p>
           <p data-i18n="hub.setup"></p>
-          <a class="btn btn-ghost" href="downloads/Star03-Hub-x64-beta.exe?v=054" download data-i18n="hub.win">Download for Windows</a>
+          <a class="btn btn-ghost" href="downloads/Star03-Hub-x64-beta.exe?v=055" download data-i18n="hub.win">Download for Windows</a>
         </div>
       </section>
 
@@ -133,7 +138,7 @@
       <footer class="footer">
         <div class="site-meta">
           <button class="version-btn" id="changelogBtn" type="button" aria-haspopup="dialog">
-            <span class="version-tag" id="versionLabel">v0.5.4</span>
+            <span class="version-tag" id="versionLabel">v0.5.5</span>
             <span data-i18n="changelog.open">What’s new</span>
           </button>
           <a class="site-link" id="repoLink" href="#" target="_blank" rel="noopener" hidden data-i18n="repo.source">Source on GitHub</a>
@@ -148,10 +153,10 @@
       <h2 id="modalTitle" data-i18n="modal.title">Native flasher</h2>
       <p class="modal-sub" data-i18n="modal.sub">For systems where WebUSB cannot switch the tablet to DFU.</p>
       <div class="modal-links">
-        <a class="modal-link" href="downloads/Star03-Hub-x64-beta.exe?v=054" download><span>Windows</span><small data-i18n="modal.winMeta">EXE · x64 · beta</small></a>
+        <a class="modal-link" href="downloads/Star03-Hub-x64-beta.exe?v=055" download><span>Windows</span><small data-i18n="modal.winMeta">EXE · x64</small></a>
       </div>
       <div class="modal-note" data-i18n-html="modal.browserNote">
-        <strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.
+        <strong>Browser flasher:</strong> Chrome/Edge and HTTPS. The OS must allow WebUSB access to HID devices.
       </div>
       <div class="modal-note" data-i18n-html="modal.manualNote">
         <strong>Manual DFU:</strong> switch the tablet to bootloader mode (28BD:1227), then reload the page. If it does not connect automatically, use Recovery on the main screen.
@@ -163,7 +168,7 @@
     <div class="modal changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
       <button class="modal-close" id="changelogClose" type="button" data-i18n-aria-label="modal.close">×</button>
       <h2 id="changelogTitle" data-i18n="changelog.title">What’s new</h2>
-      <p class="changelog-meta"><span id="changelogVersion">v0.5.4</span><span id="changelogDate"></span></p>
+      <p class="changelog-meta"><span id="changelogVersion">v0.5.5</span><span id="changelogDate"></span></p>
       <ul class="changelog-list" id="changelogList"></ul>
       <a class="changelog-link" id="changelogLink" href="#" target="_blank" rel="noopener" hidden data-i18n="changelog.release">Open release</a>
     </div>
@@ -173,7 +178,7 @@
     <div class="modal guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
       <button class="modal-close" id="guideClose" type="button" data-i18n-aria-label="modal.close">×</button>
       <h2 id="guideTitle" data-i18n="guide.title">Setup guide</h2>
-      <p class="modal-sub" data-i18n="guide.sub">Chrome or Edge over HTTPS or localhost. Close OpenTabletDriver or the XP-Pen driver if the tablet is not in the browser picker.</p>
+      <p class="modal-sub" data-i18n="guide.sub">Chrome or Edge over HTTPS. Close OpenTabletDriver or the XP-Pen driver if the tablet is not in the browser picker.</p>
 
       <div class="guide-tabs" role="tablist">
         <button class="guide-tab active" id="guideTabWin" type="button" role="tab" aria-selected="true" data-guide-tab="win" data-i18n="guide.windows">Windows</button>
@@ -192,7 +197,7 @@
 
       <div class="guide-panel" data-guide-panel="linux" role="tabpanel" hidden>
         <ol class="guide-list">
-          <li data-i18n="guide.linux1">Open this page in Chrome or Chromium (HTTPS or localhost).</li>
+          <li data-i18n="guide.linux1">Open this page in Chrome or Chromium (HTTPS).</li>
           <li data-i18n="guide.linux2">Run the command below once. It grants your user access to the tablet and its bootloader.</li>
           <li data-i18n="guide.linux3">Replug the tablet and reload the page.</li>
           <li data-i18n="guide.linux4">Stop OpenTabletDriver while flashing; start it again afterwards.</li>
@@ -212,6 +217,7 @@ sudo udevadm control --reload-rules</code></pre>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="hero.js?v=1"></script>
-  <script src="app.js?v=59"></script>
+  <script src="backup.js?v=60"></script>
+  <script src="app.js?v=60"></script>
 </body>
 </html>

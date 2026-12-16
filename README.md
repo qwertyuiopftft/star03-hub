@@ -1,38 +1,25 @@
-![Star03 HUB — XP-Pen Star 03 V2](windows/docs/banner.png)
+![Star03 Hub](windows/docs/banner.png)
 
-[Windows x64 beta](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Linux web flasher](https://star03-hub.akmoy44.workers.dev/) · [45-second walkthrough](https://star03-hub.akmoy44.workers.dev/#setup-video) · [Русский](README_RU.md)
+[Windows x64](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe?v=055) · [Linux installer](https://star03-hub.akmoy44.workers.dev/) · [45-second guide](https://star03-hub.akmoy44.workers.dev/#setup-video) · [Русский](README_RU.md)
 
-I built this for my XP-Pen Star 03 V2 to get raw pen coordinates at close to 1,000 reports per second. The Windows app and website both offer `g6n4` and `g6speed`.
+Star03 Hub installs raw pen firmware on the XP-Pen Star 03 V2. Choose **g6n4** for four XY samples without temporal smoothing or **g6speed** for faster raw XY with pressure.
 
-> **Check your board first.** This firmware requires `UG901_BPU1006_V11` and a PIC32MX230F128H A2 (`0x26A02053`). Some UGEE M708 V2 boards may differ. A matching model name or USB ID alone cannot confirm compatibility. Stop if you cannot verify the revision.
+**Check the revision first.** The target is UG901_BPU1006_V11 with PIC32MX230F128H A2 (0x26A02053). Check the board on the UGEE M708 V2 and other rebrands. A matching name or USB ID alone is insufficient.
 
 ## Install
 
-Connect one tablet and close OpenTabletDriver or the XP-Pen driver. Keep the pen at least 5 cm away through the check and restart. Leave USB connected until verification finishes and the tablet returns.
+1. Connect one tablet, close tablet drivers and move the pen at least 5 cm away.
+2. On Windows, use WinUSB only for bootloader interface 28BD:1227 MI_00. Keep HID on 28BD:0907. On Linux, open the installer in Chromium and grant USB access.
+3. Select a profile and choose **Check tablet**. Keep USB connected through restarts. The first backup can take over an hour. Keep your computer awake.
+4. Review the chip ID and profile before confirming installation. Restart your driver once the tablet reconnects.
 
-| Platform | How to start |
-| --- | --- |
-| Windows x64 | Run the standalone EXE. Choose a profile and click **Check tablet**. Review the chip ID and profile before confirming **Install firmware**. |
-| Linux | In Chromium, connect the tablet, select a profile and click **Check tablet**. Grant USB access. Select TABLET again after the chip check, then confirm the write. |
+## Your backup
 
-The Windows beta needs WinUSB on **bootloader interface 28BD:1227 MI_00 only**. Keep the HID drivers on the normal device (`28BD:0907`). The app does not install drivers.
+Before replacing the current firmware, Hub saves the 100 KiB application as Intel HEX and checks its CRC. It skips the backup when it recognizes g6n4 or g6speed. If the firmware has already been changed, Hub cannot recover a previous factory image.
 
-<details>
-<summary>Preview the Windows app</summary>
+- Windows saves a new file in **Documents / Star03 Backups**.
+- Linux downloads the file and keeps a copy in the current browser on this site. Keep the downloaded file separately. Browser data can be cleared.
 
-![Profile selection in Star03 HUB](windows/docs/desktop.png)
+Keep each backup with its original tablet. It excludes the bootloader. If the backup fails, installation stops before erase. If writing stops after erase, leave USB connected and save the log.
 
-</details>
-
-## Choose a profile
-
-| Profile | What changes |
-| --- | --- |
-| **g6n4** · default | Four XY samples, no temporal smoothing. |
-| g6speed · beta | Faster sample sorting, raw coordinates and pressure. |
-
-## If the update stops
-
-If the chip check fails, stop and save the log. If writing has started, leave the tablet connected and record the last completed step. Include your OS, firmware string, USB IDs and the error when [reporting a problem](https://github.com/qwertyuiopftft/star03-hub/issues). Remove serial numbers first.
-
-[Windows source](windows/) · [Web flasher](site/)
+[Report an issue](https://github.com/qwertyuiopftft/star03-hub/issues) · [Windows source](windows/) · [Web source](site/)

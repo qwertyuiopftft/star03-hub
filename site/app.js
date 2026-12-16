@@ -14,7 +14,7 @@
   const USB_LANG_EN = 0x0409;
   const SUCCESS_HIDE_MS = 8000;
   const SUCCESS_HIDE_PENDING_MS = 15000;
-  const APP_VERSION = "0.5.4";
+  const APP_VERSION = "0.5.5";
   const VERSION_POLL_MS = 5 * 60 * 1000;
   // WebUSB cannot claim the tablet's HID interfaces on Windows, so the
   // browser-side DFU entry only works on Linux. Windows users get the native
@@ -31,7 +31,12 @@
       "linux.web": "In browser",
       "hub.win": "Download for Windows",
       "film.watch": "Watch installation",
-      "film.body": "This 45-second walkthrough shows how to choose a profile and check the pen. The video uses a simulated installation.",
+      "film.body": "Choose a profile, check the board and save your current firmware before installing.",
+      "backup.list": "Firmware backups on this browser",
+      "backup.reading": "Saving current firmware · {n}% · Leave USB connected during restarts.",
+      "backup.saved": "HEX saved in this browser. Keep a copy outside the browser.",
+      "backup.hub": "A Hub profile is installed. The factory image is no longer on the tablet.",
+      "backup.error": "Backup failed. No erase sent.",
       "film.title": "Installing on Windows",
       "hub.setup": "The x64 app needs WinUSB on the bootloader interface 28BD:1227 MI_00 only. Keep the normal HID driver on 28BD:0907.",
       "hub.stop": "Check the revision first. Stop if the ID is missing or different.",
@@ -46,7 +51,7 @@
       "unsupported.title.browser": "Browser not supported",
       "unsupported.title.https": "HTTPS is required",
       "unsupported.body.browser": "WebHID and WebUSB are unavailable. Open the page in Chrome or Edge.",
-      "unsupported.body.https": "WebHID and WebUSB work only over HTTPS or localhost. Open the secure URL.",
+      "unsupported.body.https": "WebHID and WebUSB work only over HTTPS. Open the secure URL.",
       "connecting.title": "Waiting for device…",
       "connecting.body": "Select the tablet in the Chrome prompt. If it is missing, close OpenTabletDriver or the XP-Pen driver and reconnect USB.",
       "runtime.title": "Tablet connected",
@@ -82,7 +87,7 @@
       "flash.update": "Download HEX",
       "install.check": "Check tablet",
       "install.confirm": "Erase and install",
-      "flash.notice": "Close the tablet driver. Keep the pen at least 5 cm away. Select TABLET again after the chip check. Only confirm the write if the profile is correct.",
+      "flash.notice": "Close tablet drivers and keep the pen 5 cm away. The first backup may take over an hour. Keep this tab open and the computer awake.",
       "flash.disconnect": "Disconnect",
       "status.ready": "Ready.",
       "status.bootloaderReady": "HID channel open.",
@@ -149,7 +154,7 @@
       "modal.title": "Native flasher",
       "modal.sub": "For systems where WebUSB cannot switch the tablet to DFU.",
       "modal.winMeta": "EXE · x64 · beta",
-      "modal.browserNote": "<strong>Browser flasher:</strong> Chrome/Edge and HTTPS or localhost. The OS must allow WebUSB access to HID devices.",
+      "modal.browserNote": "<strong>Browser flasher:</strong> Chrome/Edge and HTTPS. The OS must allow WebUSB access to HID devices.",
       "modal.manualNote": "<strong>Manual DFU:</strong> switch the tablet to bootloader mode (28BD:1227), then reload the page. If it does not connect automatically, use Recovery on the main screen.",
       "toast.webhidUnavailable": "WebHID unavailable.",
       "toast.usbUnavailable": "Use Chrome or Chromium on Linux, or the Windows app.",
@@ -183,7 +188,12 @@
       "linux.web": "В браузере",
       "hub.win": "Скачать для Windows",
       "film.watch": "Как установить",
-      "film.body": "За 45 секунд покажем, как выбрать профиль и проверить перо. В ролике установка смоделирована.",
+      "film.body": "Как выбрать профиль, проверить плату и сохранить текущую прошивку перед установкой.",
+      "backup.list": "Копии прошивок в этом браузере",
+      "backup.reading": "Копирование прошивки · {n}% · Не отключайте USB при перезапусках.",
+      "backup.saved": "HEX сохранён в браузере. Скачайте копию на диск.",
+      "backup.hub": "Уже установлен профиль Hub. Заводской прошивки в планшете больше нет.",
+      "backup.error": "Не удалось сохранить копию. Стирание не началось.",
       "film.title": "Установка в Windows",
       "hub.setup": "Для приложения x64 нужен WinUSB только на интерфейсе загрузчика 28BD:1227 MI_00. Оставьте обычный HID-драйвер на 28BD:0907.",
       "hub.stop": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
@@ -198,7 +208,7 @@
       "unsupported.title.browser": "Браузер не поддерживается",
       "unsupported.title.https": "Нужен HTTPS",
       "unsupported.body.browser": "WebHID и WebUSB недоступны. Откройте страницу в Chrome или Edge.",
-      "unsupported.body.https": "WebHID и WebUSB работают только по HTTPS или на localhost. Откройте защищённый адрес.",
+      "unsupported.body.https": "WebHID и WebUSB работают только по HTTPS. Откройте защищённый адрес.",
       "connecting.title": "Ожидание устройства…",
       "connecting.body": "Выберите планшет в окне Chrome. Если его нет в списке, закройте OpenTabletDriver или драйвер XP-Pen и переподключите USB.",
       "runtime.title": "Планшет подключён",
@@ -234,7 +244,7 @@
       "flash.update": "Скачать HEX",
       "install.check": "Проверить планшет",
       "install.confirm": "Стереть и установить",
-      "flash.notice": "Закройте драйвер и уберите перо на 5 см. После проверки чипа снова выберите TABLET. Сверьте профиль перед записью.",
+      "flash.notice": "Закройте драйверы и уберите перо на 5 см. Первое копирование может занять больше часа. Оставьте вкладку открытой и отключите переход в спящий режим.",
       "flash.disconnect": "Отключить",
       "status.ready": "Готово.",
       "status.bootloaderReady": "HID-канал открыт.",
@@ -301,7 +311,7 @@
       "modal.title": "Нативный прошивальщик",
       "modal.sub": "Для систем, где WebUSB не может перевести планшет в DFU.",
       "modal.winMeta": "EXE · x64 · бета",
-      "modal.browserNote": "<strong>Веб-прошивальщик:</strong> Chrome/Edge и HTTPS или localhost. ОС должна разрешать WebUSB для HID-устройств.",
+      "modal.browserNote": "<strong>Веб-прошивальщик:</strong> Chrome/Edge и HTTPS. ОС должна разрешать WebUSB для HID-устройств.",
       "modal.manualNote": "<strong>Ручной DFU:</strong> переведите планшет в режим загрузчика (28BD:1227) и перезагрузите страницу. Если он не подключится сам, используйте блок «Восстановление» на главном экране.",
       "toast.webhidUnavailable": "WebHID недоступен.",
       "toast.usbUnavailable": "Откройте сайт в Chrome или Chromium на Linux либо скачайте приложение для Windows.",
@@ -335,7 +345,12 @@
       "linux.web": "浏览器",
       "hub.win": "下载 Windows 版",
       "film.watch": "观看安装视频",
-      "film.body": "45 秒模拟演示，展示如何选择配置和检查笔。",
+      "film.body": "选择配置，核对硬件版本，并在安装前备份当前固件。",
+      "backup.list": "此浏览器中的固件备份",
+      "backup.reading": "正在备份当前固件 · {n}% · 重启时请勿断开 USB。",
+      "backup.saved": "HEX 已存入此浏览器。请另存到本地。",
+      "backup.hub": "已安装 Hub 固件，设备上没有原厂固件。",
+      "backup.error": "备份失败，未擦除固件。",
       "film.title": "在 Windows 上安装",
       "hub.setup": "仅需为引导接口 28BD:1227 MI_00 安装 WinUSB。请保留 28BD:0907 的 HID 驱动。",
       "hub.stop": "请先检查硬件版本。无法读取或编号不符时请停止。",
@@ -350,7 +365,7 @@
       "unsupported.title.browser": "浏览器不受支持",
       "unsupported.title.https": "需要 HTTPS",
       "unsupported.body.browser": "WebHID 和 WebUSB 不可用。请使用 Chrome 或 Edge 打开页面。",
-      "unsupported.body.https": "WebHID 和 WebUSB 仅在 HTTPS 或 localhost 下可用。请打开安全地址。",
+      "unsupported.body.https": "WebHID 和 WebUSB 仅在 HTTPS 下可用。请打开安全地址。",
       "connecting.title": "正在等待设备…",
       "connecting.body": "请在 Chrome 弹窗中选择平板。如果列表中没有，请关闭 OpenTabletDriver 或 XP-Pen 驱动，然后重新连接 USB。",
       "runtime.title": "数位板已连接",
@@ -386,7 +401,7 @@
       "flash.update": "下载 HEX",
       "install.check": "检查设备",
       "install.confirm": "擦除并安装",
-      "flash.notice": "退出驱动并将笔移开至少 5 厘米。检查芯片后再次选择 TABLET，写入前核对配置。",
+      "flash.notice": "关闭驱动，将笔移开至少 5 厘米。首次备份可能超过一小时。保持此页打开，避免电脑休眠。",
       "flash.disconnect": "断开连接",
       "status.ready": "就绪。",
       "status.bootloaderReady": "HID 通道已打开。",
@@ -453,7 +468,7 @@
       "modal.title": "原生刷写器",
       "modal.sub": "适用于 WebUSB 无法将平板切换到 DFU 的系统。",
       "modal.winMeta": "EXE · x64 · 测试版",
-      "modal.browserNote": "<strong>网页刷写器：</strong>需要 Chrome/Edge 和 HTTPS 或 localhost。系统必须允许 WebUSB 访问 HID 设备。",
+      "modal.browserNote": "<strong>网页刷写器：</strong>需要 Chrome/Edge 和 HTTPS。系统必须允许 WebUSB 访问 HID 设备。",
       "modal.manualNote": "<strong>手动 DFU：</strong>将平板切换到引导模式（28BD:1227）后刷新页面。如果未能自动连接，请使用主界面的“恢复”区块。",
       "toast.webhidUnavailable": "WebHID 不可用。",
       "toast.usbUnavailable": "请在 Linux 使用 Chrome 或 Chromium，或下载 Windows 应用。",
@@ -1141,7 +1156,7 @@
     if (!eof || written !== APP_SIZE || crc16(image) !== profile.crc) bad();
   }
 
-  async function checkChip(transport) {
+  async function checkChip(transport, quiet = false) {
     // READ_CRC of each single byte uniquely identifies the expected value.
     const id = [0x53, 0x20, 0xa0, 0x26];
     for (let i=0; i<id.length; i++) {
@@ -1149,10 +1164,10 @@
       writeU32LE(query, 0, 0xbf80f220 + i);
       writeU32LE(query, 4, 1);
       const r = await transport.transact(4, query, 6000);
-      if (r.length < 2 || (r[0] | (r[1]<<8)) !== crc16([id[i]]))
+      if (r.length !== 2 || (r[0] | (r[1]<<8)) !== crc16([id[i]]))
         throw new Error(t("hub.stop"));
     }
-    logLine("DEVID 0x26A02053 · PIC32MX230F128H");
+    if (!quiet) logLine("DEVID 0x26A02053 · PIC32MX230F128H");
   }
 
   // Plan the whole image before erase. Escaped data and CRC count toward the limit.
@@ -1436,7 +1451,7 @@
     }
   }
 
-  async function openDfuTransport(dev) {
+  async function openDfuTransport(dev, quiet = false) {
     const outputReports = (dev.collections || []).flatMap((c) => c.outputReports || []);
     if (outputReports.length && !outputReports.some((r) => reportBytes(r) >= 64)) {
       throw new Error(t("error.wrongInterface"));
@@ -1445,6 +1460,7 @@
     await state.transport.open();
     state.expectDisconnect = false;
     state.awaitingDfu = false;
+    if (quiet) return;
     logLine(t("log.connected", { name: dev.productName || t("device.bootloaderName"), pid: `${dev.vendorId.toString(16).padStart(4, "0").toUpperCase()}:${dev.productId.toString(16).padStart(4, "0").toUpperCase()}` }));
     setFlashStatus(t("status.bootloaderReady"));
     setProgress(0);
@@ -1517,14 +1533,99 @@
     });
   }
 
-  async function bootSession(first, identity) {
+  function exportBackup(name, text) {
+    const url = URL.createObjectURL(new Blob([text], {type:"application/octet-stream"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  async function showBackups() {
+    const names = (await Star03Backup.list()).reverse();
+    const target = $("#backupList");
+    target.replaceChildren();
+    for (const name of names) {
+      const button = document.createElement("button");
+      button.className = "hex-link";
+      button.type = "button";
+      button.textContent = name;
+      button.onclick = async () => {
+        try {
+          const text = await Star03Backup.get(name);
+          if (!text) throw Error(t("backup.error"));
+          exportBackup(name, text);
+        } catch (err) { toast(err.message, true); }
+      };
+      target.append(button);
+    }
+    $("#backups").hidden = !names.length;
+  }
+
+  async function backupCurrent(identity) {
+    let stopped = false;
+    const cancel = $("#cancelBackup");
+    const ensure = () => { if (stopped) throw Error(t("toast.flashCanceled")); };
+    cancel.onclick = () => { stopped = true; cancel.disabled = true; };
+    cancel.disabled = false;
+    try {
+      const kind = await Star03Backup.capture({
+        crc16,
+        async read(offset, size) {
+          ensure();
+          if (offset < 0 || offset + size > APP_SIZE || ![2,APP_SIZE].includes(size))
+            throw Error(t("backup.error"));
+          const query = new Uint8Array(8);
+          writeU32LE(query, 0, APP_BASE + offset);
+          writeU32LE(query, 4, size);
+          const r = await state.transport.transact(4, query, 6000);
+          if (r.length !== 2) throw Error(t("backup.error"));
+          return r[0] | (r[1] << 8);
+        },
+        async reopen() {
+          ensure();
+          await closeCurrent();
+          await bootSession(false, identity, true);
+          ensure();
+        },
+        check: () => checkChip(state.transport, true),
+        progress(value) {
+          ensure();
+          cancel.hidden = false;
+          setProgress(value * 100);
+          setFlashStatus(t("backup.reading", {n:Math.floor(value*100)}));
+        },
+        async save(text, crc) {
+          ensure();
+          const name = await Star03Backup.store(text, crc);
+          ensure();
+          await showBackups();
+          exportBackup(name,text);
+          logLine(t("backup.saved") + " " + name);
+        }
+      });
+      ensure();
+      if (kind === "hub") logLine(t("backup.hub"));
+      else setFlashStatus(t("backup.saved"), "ok");
+    } catch (err) {
+      if (stopped) throw Error(t("toast.flashCanceled"));
+      throw Error(t("backup.error") + " " + err.message);
+    } finally {
+      cancel.hidden = true;
+      cancel.onclick = null;
+      setProgress(0);
+    }
+  }
+
+  async function bootSession(first, identity, copying = false) {
     const runtime = async () => (await navigator.usb.getDevices()).filter(d =>
       d.vendorId === VENDOR_ID && d.productId === RUNTIME_PID);
     let devices = await runtime();
     if (!first) {
       // READ_CRC also arms the bootloader's delayed reset, even for DEVID.
       // Wait for runtime to return. No erase is safe in the probe session.
-      for (let i=0; !devices.length && i<35; i++) {
+      for (let i=0; !devices.length && i<70; i++) {
         await sleep(150);
         devices = await runtime();
       }
@@ -1537,7 +1638,7 @@
     }
     const usb = devices[0];
     if (devices.length !== 1 || await knownHidDevice(DFU_PID) ||
-        !(await readFirmwareString())?.startsWith("UG901_BPU1006_V11"))
+        !/^UG901_BPU1006_V11(?:$|[ (])/.test(await readFirmwareString() || ""))
       throw new Error(t("hub.stop"));
     const key = JSON.stringify([usb.serialNumber,usb.productName,usb.deviceVersionMajor,usb.deviceVersionMinor]);
     if (!first && key !== identity.key) throw new Error(t("hub.stop"));
@@ -1550,18 +1651,22 @@
     } finally { await usb.close().catch(()=>{}); }
     await sleep(1500);
     let dev = await knownHidDevice(DFU_PID);
-    if (!dev) dev = await gesture(t("connect.bootloader") + " · 1227 · " + (first ? "1/2" : "2/2"), () => requestHidDevice(DFU_PID));
+    for (let i=0; !dev && i<12; i++) {
+      await sleep(150);
+      dev = await knownHidDevice(DFU_PID);
+    }
+    if (!dev) dev = await gesture(t("connect.bootloader") + " · 1227", () => requestHidDevice(DFU_PID));
     if (!dev || !isDfuInterface(dev) || (await runtime()).length ||
         (await navigator.hid.getDevices()).filter(isDfuInterface).length !== 1)
       throw new Error(t("hub.stop"));
     state.device = dev;
-    await openDfuTransport(dev);
-    await statusProbe();
+    await openDfuTransport(dev, copying);
+    await statusProbe(copying);
   }
 
-  async function statusProbe() {
+  async function statusProbe(quiet = false) {
     const status = await state.transport.transact(1, []);
-    logLine(t("log.bootStatus", {value:hex(status)}));
+    if (!quiet) logLine(t("log.bootStatus", {value:hex(status)}));
     if (status.length !== 2 || status[0] !== 1 || status[1] !== 2)
       throw new Error(t("hub.stop"));
   }
@@ -1592,6 +1697,7 @@
       const identity = {};
       await bootSession(true, identity);
       await checkChip(state.transport);
+      await backupCurrent(identity);
       await closeCurrent();
       await bootSession(false, identity);
       await gesture(t("install.confirm") + " · " + profile.key + " · " + profile.crc_hex, () => statusProbe());
@@ -1899,7 +2005,7 @@
 
   async function loadManifest() {
     try {
-      const res = await fetch("firmware/manifest.json?v=59");
+      const res = await fetch("firmware/manifest.json?v=60");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const manifest = await res.json();
       const matches = Array.isArray(manifest.profiles) &&
@@ -2022,6 +2128,7 @@
     loadManifest();
     loadVersion();
     startVersionPoll();
+    if (linuxFlash) showBackups().catch(() => {});
     if (linuxFlash) autoConnectKnown({ timeout: 3000, delay: 250 });
   }
 

@@ -3,3 +3,8 @@ __pycache__/
 /site-dist/
 .wrangler/
 .DS_Store
+/site/.hallmark/
+/site/serve.sh
+/site/tools/deploy_*.sh
+/site/wrangler.jsonc
+/.site-dist.*/

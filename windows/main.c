@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <shlobj.h>
 #include <setupapi.h>
 #include <hidsdi.h>
 #include <hidpi.h>
@@ -98,7 +99,10 @@ static void progress(int);
 #define PROGRESS(x) progress(x)
 #include <stdarg.h>
 static char logText[16384];
+static int readingBackup;
 static void report(const char *fmt, ...) {
+  if (readingBackup && strlen(logText) > 4096)
+    return;
   size_t n = strlen(logText);
   if (n >= sizeof logText - 1)
     return;
@@ -212,7 +216,10 @@ end:
   SetupDiDestroyDeviceInfoList(set);
   return found == 2;
 }
-static int runtime(int enter) {
+// A non-null output requests DFU. C8 can stall while the tablet switches
+// modes, so its return code alone cannot tell us whether the switch worked.
+static int boardMismatch;
+static int runtime(DWORD *entryError) {
   HidInfo devs[64];
   int n = enumerate(devs, 64), idx = -1;
   for (int i = 0; i < n; i++)
@@ -224,16 +231,26 @@ static int runtime(int enter) {
     }
   if (idx < 0)
     return 0;
-  if (enter) {
+  if (entryError) {
     HANDLE h = open_path(devs[idx].path, GENERIC_READ | GENERIC_WRITE,
                          FILE_FLAG_OVERLAPPED);
     if (h == INVALID_HANDLE_VALUE)
       return -1;
+    wchar_t version[128] = {0};
+    const wchar_t *required = L"UG901_BPU1006_V11";
+    size_t len = wcslen(required);
+    if (!HidD_GetIndexedString(h, 4, version, 254) ||
+        wcsncmp(version, required, len) ||
+        (version[len] && version[len] != L' ' && version[len] != L'(')) {
+      boardMismatch = 1;
+      CloseHandle(h);
+      return -1;
+    }
     wchar_t tmp[6] = {0};
     BOOL ok = HidD_GetIndexedString(h, 0xc8, tmp, sizeof tmp);
-    report("DFU request C8 result=%d error=%lu. Checking USB enumeration.\n",
-           ok, ok ? 0 : GetLastError());
+    *entryError = ok ? ERROR_SUCCESS : GetLastError();
     CloseHandle(h);
+    report("Requested DFU via C8. Waiting for 28BD:1227 MI_00.\n");
   }
   return 1;
 }
@@ -263,7 +280,8 @@ static int start(void) {
   Sleep(800);
   return probe_route() && timeout_ms(15000);
 }
-static int single_tablet(void) {
+// Passive USB presence check. This does not open a HID or WinUSB handle.
+static int tablet_count(int *mode) {
   HDEVINFO set = SetupDiGetClassDevsW(NULL, L"USB", NULL,
                                       DIGCF_ALLCLASSES | DIGCF_PRESENT);
   if (set == INVALID_HANDLE_VALUE)
@@ -276,10 +294,18 @@ static int single_tablet(void) {
       continue;
     const WCHAR *a = L"USB\\VID_28BD&PID_0907\\",
                 *b = L"USB\\VID_28BD&PID_1227\\";
-    if (!_wcsnicmp(name, a, wcslen(a)) || !_wcsnicmp(name, b, wcslen(b)))
+    int runtimeId = !_wcsnicmp(name, a, wcslen(a));
+    if (runtimeId || !_wcsnicmp(name, b, wcslen(b))) {
       count++;
+      if (mode)
+        *mode = runtimeId ? 1 : 2;
+    }
   }
   SetupDiDestroyDeviceInfoList(set);
+  return count;
+}
+static int single_tablet(void) {
+  int count = tablet_count(NULL);
   if (count != 1)
     report("Expected one tablet, found %d. Stopping.\n", count);
   return count == 1;
@@ -290,10 +316,13 @@ static HWND win;
 static int state = READY, slot = 0, pct = 0, oldcrc = -1, hover = -1,
            pressed = -1, copied = 0;
 static double shown;
+static int backupState, backupProgress = -1;
+static volatile LONG cancelBackup;
 enum { ROW_TOP = 130, ROW_HEIGHT = 86 };
 static const char *desc[] = {"Four XY samples, no smoothing",
-                             "Fast XY, raw coordinates and pressure"};
-_Static_assert(NIMAGES == sizeof desc / sizeof desc[0], "Unexpected firmware list");
+                             "Fast raw XY with pressure"};
+_Static_assert(NIMAGES == sizeof desc / sizeof desc[0],
+               "Unexpected firmware list");
 static const char *errorText;
 static const Image *selected(void) { return &profiles[slot]; }
 #include "ui.inc"
@@ -308,15 +337,22 @@ static void release_device(void) {
   }
 }
 static void progress(int p) { PostMessage(win, WM_APP + 1, p, 0); }
-static int wait_dfu(void) {
+static int wait_dfu(DWORD entryError) {
   for (int i = 0; i < 40 && !handle; i++) {
     Sleep(350);
     open_dfu();
   }
   if (!handle) {
-    errorText = "Waiting for 28BD:1227 MI_00 timed out.";
+    errorText = "Could not open 28BD:1227 MI_00.";
+    if (entryError && !usbError[0])
+      snprintf(usbError, sizeof usbError,
+               "C8 error %lu. Bootloader did not appear.", entryError);
     return 0;
   }
+  if (entryError)
+    report("C8 returned %lu. Mode switch confirmed by USB reconnect.\n",
+           entryError);
+  report("Opened 28BD:1227 MI_00. Checking WinUSB.\n");
   errorText = "WinUSB check failed before erase.";
   return single_tablet() && start();
 }
@@ -324,20 +360,25 @@ static int reopen_checked(int wasRuntime) {
   // Even a one-byte DEVID query uses READ_CRC, which can reboot this DFU.
   // Release stale handles before acquiring the write session on the same port.
   release_device();
-  Sleep(2200);
+  Sleep(readingBackup ? 400 : 2200);
   for (int i = 0; i < 24; i++) {
-    int ready = runtime(0);
+    int ready = runtime(NULL);
     if (ready < 0)
       return 0;
     if (ready) {
+      if (readingBackup)
+        Sleep(180);
       report("Runtime returned after CRC. Requesting fresh DFU.\n");
-      return single_tablet() && runtime(1) == 1 && wait_dfu();
+      DWORD entryError = 0;
+      return single_tablet() && runtime(&entryError) == 1 &&
+             wait_dfu(entryError);
     }
     Sleep(250);
   }
   // A tablet with no valid app can only return to the bootloader.
-  return !wasRuntime && single_tablet() && wait_dfu();
+  return !wasRuntime && single_tablet() && wait_dfu(0);
 }
+#include "backup_flow.h"
 static DWORD WINAPI worker(void *arg) {
   const Image *img = selected();
   int result = ERR;
@@ -352,18 +393,29 @@ static DWORD WINAPI worker(void *arg) {
     errorText = "Connect one tablet and close its driver.";
     if (!single_tablet())
       goto end;
-    int wasRuntime = runtime(1);
-    if (wasRuntime < 0 || !wait_dfu())
+    DWORD entryError = 0;
+    int wasRuntime = runtime(&entryError);
+    if (wasRuntime < 0 || !wait_dfu(entryError))
       goto end;
+    PostMessage(win, WM_APP + 3, 1, 0);
     errorText = "Cannot verify the chip. No erase sent.";
     if (!identify())
       goto end;
     report("Chip ID verified.\n");
+    PostMessage(win, WM_APP + 3, 2, 0);
     errorText = "Could not read current firmware CRC.";
     oldcrc = read_crc(BASE, SIZE);
     if (oldcrc < 0)
       goto end;
     report("Device CRC %04X. No erase sent.\n", oldcrc);
+    errorText = "Cannot read backup. No erase sent.";
+    readingBackup = 1;
+    backupState = backup_current(wasRuntime);
+    readingBackup = 0;
+    if (!backupState || InterlockedCompareExchange(&cancelBackup, 0, 0))
+      goto end;
+    PostMessage(win, WM_APP + 4, (WPARAM)-1, 0);
+    PostMessage(win, WM_APP + 3, 3, 0);
     errorText = "Tablet did not reconnect after chip check.";
     if (!reopen_checked(wasRuntime))
       goto end;
@@ -371,7 +423,7 @@ static DWORD WINAPI worker(void *arg) {
     result = REVIEW;
   } else {
     errorText = "Connection check failed before erase.";
-    if (!single_tablet() || !stable_status())
+    if (!backupState || !single_tablet() || !stable_status())
       goto end;
     errorText = "Installation stopped.";
     if (!single_tablet() || !install(img, oldcrc >= 0 && checkedPath[0]))
@@ -381,7 +433,8 @@ static DWORD WINAPI worker(void *arg) {
     Sleep(3000);
     result = LINK;
     for (int i = 0; i < 30; i++) {
-      if (runtime(0) == 1 && single_tablet()) {
+      if (runtime(NULL) == 1 && single_tablet()) {
+        report("Tablet reconnected as 28BD:0907.\n");
         result = DONE;
         break;
       }
@@ -389,6 +442,10 @@ static DWORD WINAPI worker(void *arg) {
     }
   }
 end:
+  if (boardMismatch)
+    errorText = "Expected UG901_BPU1006_V11. Check the board.";
+  if (InterlockedCompareExchange(&cancelBackup, 0, 0))
+    errorText = "Backup cancelled. No erase sent.";
   if (result == ERR)
     report("%s %s\n%s\n", errorText, usbError,
            destructive ? "Erase attempted. Keep USB connected."
@@ -398,36 +455,71 @@ end:
   PostMessage(win, WM_APP + 2, result, 0);
   return 0;
 }
+static void refresh_usb(void) {
+  int mode = 0, count = tablet_count(&mode);
+  if (count > 1)
+    mode = 3;
+  if (mode != linkMode) {
+    linkMode = mode;
+    repaint();
+  }
+}
 static int hit(int x, int y) {
   if (y >= 7 && y < 41) {
     if (x >= 849 && x < 889)
-      return 7;
-    if (x >= 891 && x < 935)
-      return 8;
+      return MINI;
+    if (x >= 891 && x < 935 && !busy())
+      return EXIT_APP;
   }
-  if ((state == ERR || state == LINK || state == DONE || state == REVIEW) &&
-      y >= 570 && y < 604 && x >= 790 && x <= 912)
-    return 9;
-  if (x >= 456 && x <= 904 && y >= 515 && y <= 566)
-    return 4;
-  if (state != READY || x < 447 || x > 913)
+  if (state == CHECK && backupProgress >= 0 && x >= 456 && x <= 904 &&
+      y >= 515 && y <= 566)
+    return ACTION;
+  if (busy())
     return -1;
-  if (y >= ROW_TOP && y < ROW_TOP + (int)NIMAGES * ROW_HEIGHT)
+  if (state != READY && y >= 570 && y < 604 && x >= 790 && x <= 912)
+    return COPY;
+  if (x >= 456 && x <= 904 && y >= 515 && y <= 566)
+    return state != READY || linkMode == 1 || linkMode == 2 ? ACTION : -1;
+  if (state != READY)
+    return -1;
+  if (x >= 340 && x < 385 && y >= 26 && y < 70)
+    return REPLAY;
+  if (x >= 456 && x <= 622 && y >= 570 && y < 604)
+    return HELP;
+  if (over_pad(x, y))
+    return PAD;
+  if (x >= 456 && x < 904 && y >= ROW_TOP &&
+      y < ROW_TOP + (int)NIMAGES * ROW_HEIGHT &&
+      (y - ROW_TOP) % ROW_HEIGHT < 76)
     return (y - ROW_TOP) / ROW_HEIGHT;
   return -1;
 }
 static void click(int h) {
-  if (h == 7) {
+  if (h == MINI) {
     ShowWindow(win, SW_MINIMIZE);
     return;
   }
-  if (h == 8) {
+  if (h == EXIT_APP) {
     SendMessage(win, WM_CLOSE, 0, 0);
+    return;
+  }
+  if (h == ACTION && state == CHECK && backupProgress >= 0) {
+    InterlockedExchange(&cancelBackup, 1);
+    repaint();
     return;
   }
   if (state == WRITE || state == CHECK || h < 0)
     return;
-  if (h == 9) {
+  if (h == REPLAY) {
+    restart_ink();
+    return;
+  }
+  if (h == HELP) {
+    help = !help;
+    repaint();
+    return;
+  }
+  if (h == COPY) {
     if (!OpenClipboard(win))
       return;
     HGLOBAL text = GlobalAlloc(GMEM_MOVEABLE, strlen(logText) + 1);
@@ -437,6 +529,7 @@ static void click(int h) {
       GlobalUnlock(text);
       if (EmptyClipboard() && SetClipboardData(CF_TEXT, text)) {
         copied = 1;
+        SetTimer(win, COPY_TIMEOUT, 1800, NULL);
         text = NULL;
       }
     }
@@ -446,7 +539,11 @@ static void click(int h) {
     InvalidateRect(win, NULL, FALSE);
     return;
   }
-  if (h == 4) {
+  if (h == ACTION) {
+    if (state == READY && linkMode != 1 && linkMode != 2) {
+      refresh_usb();
+      return;
+    }
     if (state != READY && state != REVIEW) {
       DestroyWindow(win);
       return;
@@ -460,6 +557,9 @@ static void click(int h) {
                     MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) != IDYES)
       return;
     copied = 0;
+    checkStep = 0;
+    points = 0;
+    hover = -1;
     state = write ? WRITE : CHECK;
     HANDLE job =
         CreateThread(NULL, 0, worker, (void *)(intptr_t)write, 0, NULL);
@@ -471,8 +571,9 @@ static void click(int h) {
     }
   } else if (state == READY && (unsigned)h < NIMAGES) {
     slot = h;
+    restart_ink();
   }
-  InvalidateRect(win, NULL, FALSE);
+  repaint();
 }
 static LRESULT CALLBACK wnd(HWND w, UINT m, WPARAM a, LPARAM b) {
   switch (m) {
@@ -485,72 +586,120 @@ static LRESULT CALLBACK wnd(HWND w, UINT m, WPARAM a, LPARAM b) {
     return 0;
   case WM_PAINT: {
     PAINTSTRUCT ps;
-    HDC dst = BeginPaint(w, &ps), c = CreateCompatibleDC(dst);
-    HBITMAP map = CreateCompatibleBitmap(dst, W, H);
-    HGDIOBJ prev = SelectObject(c, map);
-    draw(c);
-    BitBlt(dst, 0, 0, W, H, c, 0, 0, SRCCOPY);
-    SelectObject(c, prev);
-    DeleteObject(map);
-    DeleteDC(c);
+    HDC dst = BeginPaint(w, &ps);
+    draw();
+    present(dst);
     EndPaint(w, &ps);
     return 0;
   }
+  case WM_DEVICECHANGE:
+    SetTimer(w, USB_REFRESH, 180, NULL);
+    return TRUE;
   case WM_MOUSELEAVE:
     hover = -1;
-    InvalidateRect(w, NULL, FALSE);
+    repaint();
     return 0;
+  case WM_SETCURSOR:
+    if (LOWORD(b) == HTCLIENT) {
+      POINT cursor;
+      GetCursorPos(&cursor);
+      ScreenToClient(w, &cursor);
+      int h = hit(cursor.x, cursor.y);
+      SetCursor(h == PAD ? NULL
+                         : LoadCursor(NULL, h >= 0 ? IDC_HAND : IDC_ARROW));
+      return TRUE;
+    }
+    break;
   case WM_MOUSEMOVE: {
     TRACKMOUSEEVENT track = {sizeof track, TME_LEAVE, w, 0};
     TrackMouseEvent(&track);
-    int h = hit(LOWORD(b), HIWORD(b));
-    if (hover != h) {
-      hover = h;
-      InvalidateRect(w, NULL, FALSE);
+    int x = (short)LOWORD(b), y = (short)HIWORD(b), h = hit(x, y);
+    if (h == PAD) {
+      nibX = x;
+      nibY = y;
+      if (pressed == PAD)
+        sketch_point(x, y);
     }
-    SetCursor(LoadCursor(NULL, h >= 0 ? IDC_HAND : IDC_ARROW));
+    if (hover != h || h == PAD) {
+      hover = h;
+      repaint();
+    }
+    if (pressed == PAD)
+      SetCursor(h == PAD ? NULL : LoadCursor(NULL, IDC_ARROW));
     return 0;
   }
   case WM_LBUTTONDOWN:
+
     pressed = hit(LOWORD(b), HIWORD(b));
+    if (pressed == PAD) {
+      nibX = LOWORD(b);
+      nibY = HIWORD(b);
+      points = 0;
+      replay = 1;
+      sketch_point((int)nibX, (int)nibY);
+    }
     SetCapture(w);
+    repaint();
     return 0;
   case WM_CAPTURECHANGED:
     pressed = -1;
+    repaint();
     return 0;
   case WM_LBUTTONUP: {
     int h = pressed;
     ReleaseCapture();
-    if (h == hit(LOWORD(b), HIWORD(b)))
+    if (h >= 0 && h == hit(LOWORD(b), HIWORD(b)))
       click(h);
-  }
     return 0;
+  }
   case WM_KEYDOWN:
-    if (a == VK_RETURN && !(b & (1 << 30)))
-      click(4);
+    if (!busy() && a == VK_RETURN && !(b & (1 << 30)))
+      click(ACTION);
     if (a == VK_ESCAPE)
       SendMessage(w, WM_CLOSE, 0, 0);
     if (state == READY) {
-      if (a == VK_TAB || a == VK_DOWN || a == VK_UP)
-        click((slot + (a == VK_UP ? NIMAGES - 1 : 1)) % NIMAGES);
+      if (a == VK_TAB || a == VK_DOWN || a == VK_UP || a == VK_LEFT ||
+          a == VK_RIGHT)
+        click((slot + 1) % NIMAGES);
+      if (a == VK_SPACE)
+        click(REPLAY);
+      if (a == VK_F1)
+        click(HELP);
     }
     return 0;
   case WM_APP + 1:
-    if (shown >= pct)
-      SetTimer(w, 1, 16, NULL);
-    pct = (int)a;
+    if (pct != (int)a) {
+      pct = (int)a;
+      if (!animate)
+        shown = pct;
+      repaint();
+    }
     return 0;
   case WM_TIMER:
-    shown += (pct - shown) * 0.32;
-    if (pct - shown < 0.05) {
-      shown = pct;
-      KillTimer(w, 1);
+    if (a == FRAME_TICK)
+      tick();
+    if (a == USB_REFRESH) {
+      KillTimer(w, USB_REFRESH);
+      refresh_usb();
     }
-    InvalidateRect(w, NULL, FALSE);
+    if (a == COPY_TIMEOUT) {
+      KillTimer(w, COPY_TIMEOUT);
+      copied = 0;
+      repaint();
+    }
     return 0;
   case WM_APP + 2:
     state = (int)a;
-    InvalidateRect(w, NULL, FALSE);
+    refresh_usb();
+    repaint();
+    return 0;
+  case WM_APP + 4:
+    backupProgress = (int)a;
+    repaint();
+    return 0;
+  case WM_APP + 3:
+    checkStep = (int)a;
+    repaint();
     return 0;
   case WM_CLOSE:
     if (state != WRITE && state != CHECK)
@@ -575,7 +724,10 @@ static void capture(int idx) {
   void *pixels;
   HBITMAP bmp = CreateDIBSection(c, &bi, DIB_RGB_COLORS, &pixels, NULL, 0);
   HGDIOBJ prev = SelectObject(c, bmp);
-  draw(c);
+  pick = slot;
+  linkMode = state == READY || state == DONE ? 1 : 2;
+  draw();
+  present(c);
   GdiFlush();
   BITMAPFILEHEADER bf = {0};
   bf.bfType = 0x4d42;
@@ -615,6 +767,8 @@ int main(void) {
 }
 #else
 int WINAPI WinMain(HINSTANCE app, HINSTANCE prior, LPSTR args, int show) {
+  (void)prior;
+  (void)args;
   SetProcessDPIAware();
   WNDCLASSA cl = {0};
   cl.hInstance = app;
@@ -632,6 +786,11 @@ int WINAPI WinMain(HINSTANCE app, HINSTANCE prior, LPSTR args, int show) {
       (area.top + area.bottom - H) / 2, W, H, NULL, NULL, app, NULL);
   if (!win)
     return 1;
+  BOOL effects = TRUE;
+  SystemParametersInfoA(SPI_GETCLIENTAREAANIMATION, 0, &effects, 0);
+  animate = effects;
+  refresh_usb();
+  restart_ink();
   ShowWindow(win, show);
   MSG msg;
   while (GetMessage(&msg, NULL, 0, 0) > 0) {

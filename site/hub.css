@@ -139,3 +139,8 @@
   .app-header-actions .btn {flex:1 0 100%}
   .app-heading h1 {font-size:clamp(28px,8.6vw,36px)}
 }
+
+#backups {margin-top:16px; color:var(--color-muted); font-size:14px;}
+#backups summary {cursor:pointer;}
+#backupList {display:grid; gap:8px; margin:12px 0;}
+#backupList .hex-link {display:block; width:fit-content; text-align:left; overflow-wrap:anywhere; white-space:normal;}

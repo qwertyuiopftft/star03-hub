@@ -3,25 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Star03 HUB: Web Flasher</title>
-  <meta name="description" content="WebHID firmware flasher for the XP-Pen Star 03 v2 / UGEE M708 V2. ~1000 Hz, 998.2 Hz measured with pressure, CRC verified." />
+  <title>Star03 Hub — XP-Pen Star 03 V2</title>
+  <meta name="description" content="Firmware for the XP-Pen Star 03 V2, board UG901_BPU1006_V11. Install in Chromium on Linux or download the Windows x64 app." />
   <meta name="theme-color" content="#09090b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Cpath d='M20 42c8-2 12-8 14-18 6 10 6 18 0 24-6 6-14 2-14-6Z' fill='%23e4e4e7'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=29" />
-  <link rel="stylesheet" href="hub.css?v=54" />
+  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="hub.css?v=58" />
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="container topbar-inner">
         <a class="brand" href="#" aria-label="Star03 HUB">
-          <span class="brand-name">Star03</span>
-          <span class="brand-suffix">HUB</span>
+          <svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 0v24M0 12h24M3.5 3.5l17 17M3.5 20.5l17-17"/></svg>
+          <span class="brand-name">Star03 Hub</span>
         </a>
-        <div class="top-actions">
-          <button class="icon-btn" id="guideBtn" type="button" aria-haspopup="dialog" data-i18n-aria-label="guide.button" data-i18n-title="guide.button" aria-label="Setup guide" title="Setup guide">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/><path d="M8 7h8M8 11h6"/></svg>
-          </button>
+        <nav class="top-actions">
+          <button class="site-nav" id="guideBtn" type="button" aria-haspopup="dialog" data-i18n="guide.button">Setup guide</button>
+          <a class="site-nav" href="https://github.com/qwertyuiopftft/star03-hub">GitHub ↗</a>
           <div class="lang-wrap">
             <button class="icon-btn lang-btn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Language">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
@@ -33,19 +32,7 @@
               <button class="lang-option" type="button" role="menuitemradio" data-lang="zh"><span>中文</span><span class="lang-check">✓</span></button>
             </div>
           </div>
-          <div class="download-wrap">
-            <button class="icon-btn" id="downloadBtn" type="button" aria-haspopup="menu" aria-controls="downloadMenu" aria-expanded="false" data-i18n-aria-label="top.download" data-i18n-title="top.download" aria-label="Download for platform" title="Download for platform">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
-            </button>
-            <div class="download-menu" id="downloadMenu" role="menu" hidden>
-              <a class="download-option" role="menuitem" href="downloads/Star03-Hub-x64-beta.exe?v=053" download>
-                <span class="download-os">Windows</span>
-                <span class="download-meta" data-i18n="modal.winMeta">EXE · x64 · beta</span>
-              </a>
-              <button class="download-option" type="button" role="menuitem" id="linuxBrowser"><span class="download-os">Linux</span><span class="download-meta" data-i18n="linux.web">Chrome / Chromium</span></button>
-            </div>
-          </div>
-        </div>
+        </nav>
       </div>
     </header>
 
@@ -58,21 +45,23 @@
     </div>
 
     <main class="container app-main" id="deviceCard" data-mode="empty">
-      <section class="app-header">
-        <canvas class="hero-tablet" width="960" height="880" aria-hidden="true"></canvas>
+      <section class="app-header" aria-labelledby="cardTitle">
         <div class="app-heading">
-          <div class="kicker">STAR 03 V2　/　M708 V2</div>
-          <h1 id="cardTitle" data-i18n="empty.title">Tablet not connected</h1>
-          <p id="cardText" data-i18n="empty.body">XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.</p>
+          <h1 id="cardTitle" data-i18n="empty.title">XP-Pen Star 03 V2</h1>
+          <p id="cardText" data-i18n="empty.body">Firmware for UG901_BPU1006_V11. Use Chromium on Linux or the desktop app on Windows.</p>
+          <div class="app-header-actions">
+            <button class="btn btn-primary connect-btn" id="connectBtn" type="button" hidden>Connect tablet</button>
+            <a id="winStart" class="btn" href="downloads/Star03-Hub-x64-beta.exe?v=053" download>
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>
+              <span data-i18n="hub.win">Download for Windows</span>
+            </a>
+          </div>
+          <a class="watch-guide" href="#setup-video">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="1.5" cx="10" cy="10" r="9"/><path fill="currentColor" d="M8 5.8v8.4l6-4.2z"/></svg>
+            <span data-i18n="film.watch">Watch setup</span> · 0:45
+          </a>
         </div>
-        <div class="app-header-actions">
-          <div id="winStart" hidden><a class="btn btn-primary" href="downloads/Star03-Hub-x64-beta.exe?v=053" download data-i18n="hub.win"></a><p data-i18n="hub.setup">Standalone EXE for x64. Requires WinUSB on bootloader interface 28BD:1227 MI_00.</p></div>
-          <button class="btn btn-primary connect-btn" id="connectBtn" type="button">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7V3m6 4V3M8 7h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V7Zm4 11v3"/></svg>
-            Connect device
-          </button>
-        </div>
-        <a class="watch-guide" href="#setup-video"><span aria-hidden="true">▶</span><span data-i18n="film.watch">Watch setup</span> · 0:45</a>
+        <canvas class="hero-tablet" width="960" height="880" aria-hidden="true"></canvas>
       </section>
 
       <div class="success-banner" id="successBanner" role="status" aria-live="polite" hidden>
@@ -84,9 +73,8 @@
         <button class="success-close" id="successClose" type="button" data-i18n-aria-label="success.close" aria-label="Dismiss notification">×</button>
       </div>
 
-      <div class="steps"><details><summary>01　<span data-i18n="hub.revision">Hardware check</span></summary><p data-i18n="hub.check"></p><code>UG901_BPU1006 · DEVID 0x26A02053</code></details><details><summary>02　OpenTabletDriver</summary><p data-i18n="hub.driver"></p><a href="https://opentabletdriver.net/" target="_blank" rel="noopener">OpenTabletDriver ↗</a></details></div>
       <div class="panel-stack">
-        <section class="panel" aria-labelledby="devicePanelTitle">
+        <section class="panel" id="devicePanel" hidden aria-labelledby="devicePanelTitle">
           <header class="panel-head">
             <h2 id="devicePanelTitle" data-i18n="info.device">Device</h2>
             <strong class="panel-value" id="infoName">n/a</strong>
@@ -98,46 +86,33 @@
               <div class="info-row"><span data-i18n="info.profile">Profile</span><strong id="infoProfile">n/a</strong></div>
             </div>
 
-            <div class="inner-card" id="innerCard">
-              <div class="recovery-head">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.3 3.8 2.4 17.4A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.6L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
-                <span data-i18n="inner.title">Recovery</span>
-              </div>
-              <p data-i18n-html="inner.body">Use the bootloader to finish an interrupted update.</p>
-              <button class="btn btn-ghost" id="dfuBtn" type="button" data-i18n="inner.button">Continue update</button>
-            </div>
-
-            <div class="runtime-panel" id="runtimePanel" hidden>
-              <div class="runtime-actions">
-                <button class="btn btn-primary" id="enterDfuBtn" type="button" data-i18n="runtime.enter">Enter bootloader</button>
-                <button class="btn btn-ghost" id="connectDfuBtn" type="button" data-i18n="runtime.connect">Already in DFU</button>
-              </div>
-              <p class="runtime-hint" id="runtimeHint" data-i18n="runtime.hint">After switching, select 28BD:1227 in the Chrome prompt.</p>
-              <div class="runtime-windows" id="runtimeWindows" hidden>
-                <p class="runtime-hint" data-i18n="runtime.winNote">Use the Windows app to enter bootloader mode.</p>
-                <a class="btn btn-ghost runtime-windows-btn" href="downloads/Star03-Hub-x64-beta.exe?v=053" download data-i18n="runtime.winDownload">Download Windows flasher</a>
-              </div>
-            </div>
           </div>
         </section>
 
         <section class="panel flash-panel" id="flashPanel" hidden aria-labelledby="flashPanelTitle">
           <header class="panel-head">
-            <h2 id="flashPanelTitle" data-i18n="flash.profileLabel">Firmware profile</h2>
+            <h2 id="flashPanelTitle" data-i18n="flash.profileLabel">Firmware profiles</h2>
+            <button class="hex-link" id="flashBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+              <span data-i18n="flash.update">Download HEX</span><span id="hexKey"></span>
+            </button>
           </header>
           <div class="panel-body">
-            <p id="linuxNotice" hidden class="runtime-hint" data-i18n="flash.notice"></p>
+            <div class="profile-filter" role="group" aria-labelledby="flashPanelTitle">
+              <button type="button" aria-pressed="true" data-group="main" data-i18n="profiles.main">Main</button>
+              <button type="button" aria-pressed="false" data-group="more" data-i18n="profiles.more">Other &amp; recovery</button>
+            </div>
             <div class="profile-grid" id="profileGrid"></div>
+            <p id="linuxNotice" hidden class="runtime-hint" data-i18n="flash.notice"></p>
             <div class="flash-row">
               <button class="btn btn-primary" id="installBtn" type="button" hidden data-i18n="install.check"></button>
               <button class="btn btn-primary" id="stageBtn" type="button" hidden></button>
-              <button class="btn btn-primary" id="flashBtn" type="button" data-i18n="flash.update">Download HEX</button>
               <button class="btn btn-ghost" id="cancelStage" type="button" hidden data-i18n="warning.cancel">Cancel</button>
               <button class="btn btn-ghost" id="disconnectBtn" type="button" data-i18n="flash.disconnect">Disconnect</button>
             </div>
             <div id="transfer" hidden>
             <div class="progress" aria-hidden="true"><div class="progress-inner" id="progressBar"></div></div>
-            <div class="flash-status" id="flashStatus">Ready.</div>
+            <div class="flash-status" id="flashStatus" role="status">Ready.</div>
             <div class="flash-log" id="flashLog"></div>
             </div>
           </div>
@@ -147,26 +122,21 @@
       <section id="setup-video" class="setup-film" aria-labelledby="setup-title">
         <video controls playsinline preload="none" poster="media/setup.webp" src="media/setup.mp4?v=52" aria-labelledby="setup-title"></video>
         <div>
-          <small>WINDOWS x64　/　00:45</small>
-          <h2 id="setup-title" data-i18n="film.title">Installing firmware</h2>
-          <p data-i18n="film.body">A silent walkthrough of the Windows app, from profile selection to the final check. The installation is simulated and sped up. This beta still needs testing on hardware.</p>
-          <a class="btn btn-ghost" href="downloads/Star03-Hub-x64-beta.exe?v=053" download data-i18n="hub.win">Download for Windows · beta</a>
+          <h2 id="setup-title" data-i18n="film.title">Installing on Windows</h2>
+          <p data-i18n="film.body"></p>
+          <p data-i18n="hub.setup"></p>
+          <a class="btn btn-ghost" href="downloads/Star03-Hub-x64-beta.exe?v=053" download data-i18n="hub.win">Download for Windows</a>
+          <a class="test-link" href="#test-results" data-i18n="tested.link">Test results</a>
         </div>
       </section>
 
+      <section class="steps">
+        <details><summary data-i18n="hub.revision"></summary><p data-i18n="hub.check"></p><code>UG901_BPU1006_V11 · DEVID 0x26A02053</code></details>
+        <details id="test-results"><summary data-i18n="tested.title"></summary><p data-i18n="tested.text"></p></details>
+        <details><summary>OpenTabletDriver</summary><p data-i18n="hub.driver"></p><a href="https://opentabletdriver.net/" target="_blank" rel="noopener">OpenTabletDriver ↗</a></details>
+      </section>
+
       <footer class="footer">
-        <!-- Donations hidden until real links are ready. -->
-        <div class="donate" hidden>
-          <span class="donate-label" id="donateLabel">
-            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.7 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-            <span data-i18n="donate.label">Support the project</span>
-          </span>
-          <div class="donate-actions" role="group" aria-labelledby="donateLabel">
-            <a class="donate-btn" href="#" data-donate="boosty">Boosty</a>
-            <a class="donate-btn" href="#" data-donate="donation-alerts">DonationAlerts</a>
-            <a class="donate-btn" href="#" data-donate="kofi">Ko-fi</a>
-          </div>
-        </div>
         <div class="site-meta">
           <button class="version-btn" id="changelogBtn" type="button" aria-haspopup="dialog">
             <span class="version-tag" id="versionLabel">v0.5.3</span>
@@ -176,26 +146,6 @@
         </div>
       </footer>
     </main>
-  </div>
-
-  <div class="warning-overlay" id="flashWarning" role="alertdialog" aria-modal="true" aria-labelledby="flashWarningTitle" tabindex="-1" hidden>
-    <div class="warning-card">
-      <div class="warning-head">
-        <svg class="warning-tri" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.3 3.8 2.4 17.4A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.6L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
-        <h2 id="flashWarningTitle" data-i18n="warning.title">Before flashing</h2>
-      </div>
-      <ul class="warning-list">
-        <li data-i18n="warning.bullet1">Move the pen 5+ cm away from the surface</li>
-        <li data-i18n="warning.bullet2">Do not disconnect USB</li>
-      </ul>
-      <div class="warning-footer">
-        <div class="warning-actions">
-          <span class="warning-timer" id="flashWarningCount">Starting in 3s</span>
-          <button class="warning-cancel" id="flashWarningCancel" type="button" data-i18n="warning.cancel">Cancel</button>
-        </div>
-        <div class="warning-progress"><span class="warning-progress-bar" id="flashWarningBar"></span></div>
-      </div>
-    </div>
   </div>
 
   <div class="modal-backdrop" id="nativeModal" hidden>
@@ -268,6 +218,6 @@ sudo udevadm control --reload-rules</code></pre>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="hero.js?v=1"></script>
-  <script src="app.js?v=57"></script>
+  <script src="app.js?v=58"></script>
 </body>
 </html>

@@ -25,22 +25,27 @@
 
   const TRANSLATIONS = {
     en: {
-      "hub.revision": "Hardware check",
-      "hub.check": "Model names alone cannot identify the board. Keep the pen 5 cm away. Stop if the chip ID does not match.",
+      "tested.link": "Test results",
+      "profiles.main": "Main",
+      "profiles.more": "Other & recovery",
+      "tested.title": "What has been tested?",
+      "tested.text": "On one Star 03 V2 we installed g6speed in Chromium on Linux and with a test build under Wine using a Linux USB bridge. Both writes passed all 3,200 frames and returned CRC 0xE4A6. The Windows app is in beta. Native WinUSB writes still need verification.",
+      "hub.revision": "Which tablets are compatible?",
+      "hub.check": "Match both codes below. Some UGEE M708 V2 boards have different hardware. Stop if either code differs.",
       "hub.driver": "Close the driver before updating. Restart it when the tablet reconnects. Keep your area and rotation. Disable filters to test raw input.",
       "linux.web": "In browser",
-      "hub.win": "Download for Windows · beta",
-      "film.watch": "Watch setup",
-      "film.body": "A silent walkthrough of the Windows app, from profile selection to the final check. The installation is simulated and sped up. This beta still needs testing on hardware.",
-      "film.title": "Installing firmware",
-      "hub.setup": "Standalone EXE for x64. Requires WinUSB on bootloader interface 28BD:1227 MI_00.",
+      "hub.win": "Download for Windows",
+      "film.watch": "Watch installation",
+      "film.body": "This 45-second walkthrough shows how to choose a profile and check the pen. The video uses a simulated installation.",
+      "film.title": "Installing on Windows",
+      "hub.setup": "The x64 app needs WinUSB on the bootloader interface 28BD:1227 MI_00 only. Keep the normal HID driver on 28BD:0907.",
       "hub.stop": "Check the revision first. Stop if the ID is missing or different.",
-      "page.title": "Star03 HUB: Web Flasher",
+      "page.title": "Star03 Hub — XP-Pen Star 03 V2",
       "top.download": "Download for platform",
       "top.language": "Language",
       "download.soon": "coming soon",
-      "empty.title": "Tablet not connected",
-      "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2. The browser will ask for HID access.",
+      "empty.title": "XP-Pen Star 03 V2",
+      "empty.body": "Firmware for board UG901_BPU1006_V11. Install directly in Chromium on Linux or use the Windows app.",
       "empty.dfuTitle": "Waiting for bootloader",
       "empty.dfuBody": "The tablet is switching to 28BD:1227.",
       "unsupported.title.browser": "Browser not supported",
@@ -78,11 +83,11 @@
       "runtime.hint": "After switching, select 28BD:1227 in Chrome.",
       "runtime.winNote": "Use the Windows app to enter bootloader mode.",
       "runtime.winDownload": "Download Windows flasher",
-      "flash.profileLabel": "Firmware profile",
+      "flash.profileLabel": "Firmware profiles",
       "flash.update": "Download HEX",
       "install.check": "Check tablet",
       "install.confirm": "Erase and install",
-      "flash.notice": "Linux · Connect one tablet, close the driver and lift the pen. Select TABLET twice. The first connection checks the chip. Keep USB connected until verification finishes.",
+      "flash.notice": "Close the tablet driver. Keep the pen at least 5 cm away. Select TABLET again after the chip check. Only confirm the write if the profile is correct.",
       "flash.disconnect": "Disconnect",
       "status.ready": "Ready.",
       "status.bootloaderReady": "HID channel open.",
@@ -110,7 +115,7 @@
       "warning.cancel": "Cancel",
       "warning.countdown": "Starting in {n}s",
       "toast.flashCanceled": "Flashing canceled.",
-      "connect.device": "Connect device",
+      "connect.device": "Connect tablet",
       "connect.bootloader": "Connect bootloader",
       "connect.again": "Connect again",
       "connect.webhidUnavailable": "Connect device",
@@ -177,22 +182,27 @@
       "error.firmwareTruncated": "Firmware file is truncated.",
     },
     ru: {
-      "hub.revision": "Проверка ревизии",
-      "hub.check": "По названию модели нельзя определить плату. Уберите перо минимум на 5 см. Если код чипа отличается, остановитесь.",
+      "tested.link": "Результаты проверки",
+      "profiles.main": "Основные",
+      "profiles.more": "Другие и откат",
+      "tested.title": "Что проверено на планшете?",
+      "tested.text": "На Star 03 V2 записали g6speed из Chromium в Linux и через тестовую сборку приложения под Wine с доступом к USB через Linux. Оба раза прошли все 3200 кадров, CRC совпал с 0xE4A6. Приложение для Windows пока в бете. Осталось проверить запись через WinUSB в самой Windows.",
+      "hub.revision": "Как проверить совместимость?",
+      "hub.check": "Сверьте оба кода ниже. У некоторых UGEE M708 V2 другая плата. Если код не совпадает, остановитесь.",
       "hub.driver": "Перед прошивкой закройте драйвер. Когда планшет снова подключится, запустите его. Сохраните свою область и поворот. Для проверки отключите фильтры.",
       "linux.web": "В браузере",
-      "hub.win": "Скачать для Windows · бета",
-      "film.watch": "Смотреть инструкцию",
-      "film.body": "От выбора профиля до проверки пера. В ролике без звука показана ускоренная симуляция установки. Бета-версию ещё предстоит проверить на планшете.",
-      "film.title": "Как установить прошивку",
-      "hub.setup": "EXE для x64. Загрузчику нужен WinUSB на интерфейсе 28BD:1227 MI_00.",
+      "hub.win": "Скачать для Windows",
+      "film.watch": "Как установить",
+      "film.body": "За 45 секунд покажем, как выбрать профиль и проверить перо. В ролике установка смоделирована.",
+      "film.title": "Установка в Windows",
+      "hub.setup": "Для приложения x64 нужен WinUSB только на интерфейсе загрузчика 28BD:1227 MI_00. Оставьте обычный HID-драйвер на 28BD:0907.",
       "hub.stop": "Сначала проверьте ревизию. Если код не прочитан или отличается, остановитесь.",
-      "page.title": "Star03 HUB: веб-прошивальщик",
+      "page.title": "Star03 Hub — прошивки для XP-Pen Star 03 V2",
       "top.download": "Скачать для платформы",
       "top.language": "Язык",
       "download.soon": "скоро",
-      "empty.title": "Планшет не подключён",
-      "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2. Браузер запросит доступ к HID.",
+      "empty.title": "XP-Pen Star 03 V2",
+      "empty.body": "Прошивка для платы UG901_BPU1006_V11. В Linux её можно установить прямо из Chromium, в Windows — через приложение.",
       "empty.dfuTitle": "Ожидание загрузчика",
       "empty.dfuBody": "Планшет переключается на 28BD:1227.",
       "unsupported.title.browser": "Браузер не поддерживается",
@@ -230,11 +240,11 @@
       "runtime.hint": "После перехода выберите 28BD:1227 в окне Chrome.",
       "runtime.winNote": "Для входа в режим загрузчика используйте приложение Windows.",
       "runtime.winDownload": "Скачать флешер для Windows",
-      "flash.profileLabel": "Профиль прошивки",
+      "flash.profileLabel": "Профили прошивки",
       "flash.update": "Скачать HEX",
       "install.check": "Проверить планшет",
       "install.confirm": "Стереть и установить",
-      "flash.notice": "Linux · Подключите один планшет, закройте драйвер и уберите перо. Дважды выберите TABLET. Первое подключение проверяет чип. Не отключайте USB до конца проверки записи.",
+      "flash.notice": "Закройте драйвер и уберите перо на 5 см. После проверки чипа снова выберите TABLET. Сверьте профиль перед записью.",
       "flash.disconnect": "Отключить",
       "status.ready": "Готово.",
       "status.bootloaderReady": "HID-канал открыт.",
@@ -262,7 +272,7 @@
       "warning.cancel": "Отмена",
       "warning.countdown": "Старт через {n} с",
       "toast.flashCanceled": "Прошивка отменена.",
-      "connect.device": "Подключить устройство",
+      "connect.device": "Подключить планшет",
       "connect.bootloader": "Подключить загрузчик",
       "connect.again": "Подключить снова",
       "connect.webhidUnavailable": "Подключить устройство",
@@ -271,7 +281,7 @@
       "tag.experimental": "экспериментально",
       "donate.label": "Поддержать проект",
       "donate.soon": "Донат-ссылка скоро появится",
-      "guide.button": "Как подключить",
+      "guide.button": "Инструкция",
       "guide.title": "Как подключить",
       "guide.sub": "Chrome или Edge, HTTPS. Закройте OpenTabletDriver или драйвер XP-Pen, если планшета нет в окне выбора.",
       "guide.windows": "Windows",
@@ -329,22 +339,27 @@
       "error.firmwareTruncated": "Файл прошивки обрезан.",
     },
     zh: {
-      "hub.revision": "硬件检查",
-      "hub.check": "仅凭型号无法确认硬件版本。请将笔移离数位板至少 5 厘米。芯片编号不符时请停止。",
+      "tested.link": "测试结果",
+      "profiles.main": "常用",
+      "profiles.more": "其他与恢复",
+      "tested.title": "实机测试结果",
+      "tested.text": "在一台 Star 03 V2 上通过 Linux Chromium 和 Wine 测试版（Linux USB 桥接）分别刷写了 g6speed。两次均完成 3200 帧，CRC 为 0xE4A6。Windows 版仍为测试版，待验证原生 WinUSB 写入。",
+      "hub.revision": "哪些设备兼容？",
+      "hub.check": "请核对下方两个编号。部分 UGEE M708 V2 使用不同的主板，编号不同请停止。",
       "hub.driver": "更新前关闭驱动程序，设备重新连接后再启动。保留工作区域和旋转设置，测试原始输入时关闭滤波器。",
       "linux.web": "浏览器",
-      "hub.win": "下载 Windows 测试版",
-      "film.watch": "观看教程",
-      "film.body": "无声演示从选择配置到测试笔的步骤。安装过程为加速模拟。此测试版尚待真机验证。",
-      "film.title": "安装固件",
-      "hub.setup": "独立 x64 EXE。引导模式下的 28BD:1227 MI_00 接口需要 WinUSB。",
+      "hub.win": "下载 Windows 版",
+      "film.watch": "观看安装视频",
+      "film.body": "45 秒模拟演示，展示如何选择配置和检查笔。",
+      "film.title": "在 Windows 上安装",
+      "hub.setup": "仅需为引导接口 28BD:1227 MI_00 安装 WinUSB。请保留 28BD:0907 的 HID 驱动。",
       "hub.stop": "请先检查硬件版本。无法读取或编号不符时请停止。",
-      "page.title": "Star03 HUB：网页刷写器",
+      "page.title": "Star03 Hub — XP-Pen Star 03 V2 固件",
       "top.download": "选择下载平台",
       "top.language": "语言",
       "download.soon": "即将推出",
-      "empty.title": "平板未连接",
-      "empty.body": "XP-Pen Star 03 v2 / UGEE M708 V2。浏览器将请求 HID 访问权限。",
+      "empty.title": "XP-Pen Star 03 V2",
+      "empty.body": "适用于 UG901_BPU1006_V11 主板。Linux 可直接使用 Chromium 刷写，Windows 请使用桌面应用。",
       "empty.dfuTitle": "正在等待引导程序",
       "empty.dfuBody": "平板正在切换到 28BD:1227。",
       "unsupported.title.browser": "浏览器不受支持",
@@ -382,11 +397,11 @@
       "runtime.hint": "切换后，请在 Chrome 中选择 28BD:1227。",
       "runtime.winNote": "请使用 Windows 应用进入引导模式。",
       "runtime.winDownload": "下载 Windows 刷写器",
-      "flash.profileLabel": "固件配置文件",
+      "flash.profileLabel": "固件配置",
       "flash.update": "下载 HEX",
       "install.check": "检查设备",
       "install.confirm": "擦除并安装",
-      "flash.notice": "Linux · 仅连接一台设备，退出驱动并移开笔。选择 TABLET 两次，第一次用于验证芯片。验证完成前请勿拔线。",
+      "flash.notice": "退出驱动并将笔移开至少 5 厘米。检查芯片后再次选择 TABLET，写入前核对配置。",
       "flash.disconnect": "断开连接",
       "status.ready": "就绪。",
       "status.bootloaderReady": "HID 通道已打开。",
@@ -414,7 +429,7 @@
       "warning.cancel": "取消",
       "warning.countdown": "{n} 秒后开始",
       "toast.flashCanceled": "已取消刷写。",
-      "connect.device": "连接设备",
+      "connect.device": "连接数位板",
       "connect.bootloader": "连接引导程序",
       "connect.again": "重新连接",
       "connect.webhidUnavailable": "连接设备",
@@ -423,7 +438,7 @@
       "tag.experimental": "实验性",
       "donate.label": "支持项目",
       "donate.soon": "捐赠链接即将推出",
-      "guide.button": "连接指南",
+      "guide.button": "安装指南",
       "guide.title": "连接指南",
       "guide.sub": "需要 Chrome/Edge 和 HTTPS。如果浏览器找不到平板，请关闭 OpenTabletDriver 或 XP-Pen 驱动。",
       "guide.windows": "Windows",
@@ -707,10 +722,18 @@
     return { key: profile.key, name: PROFILE_NAMES[profile.key][index] };
   }
 
+  const mainProfiles = new Set(["g6n4", "g6speed", "g5", "p8"]);
   function renderProfiles() {
     if (!ui.profileGrid) return;
     ui.profileGrid.innerHTML = "";
+    const main = mainProfiles.has(state.selected);
+    $("#hexKey").textContent = state.selected;
+    for (const tab of $$("[data-group]")) {
+      tab.disabled = state.busy;
+      tab.setAttribute("aria-pressed", String(main === (tab.dataset.group === "main")));
+    }
     for (const p of state.profiles) {
+      if (mainProfiles.has(p.key) !== main) continue;
       const parts = profileDisplay(p);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -719,11 +742,10 @@
       btn.disabled = state.busy || state.mode === "flashing";
       btn.setAttribute("aria-pressed", p.key === state.selected ? "true" : "false");
       btn.innerHTML = `
-        <span class="profile-top">
+        <span class="selector" aria-hidden="true"></span>
           <span class="profile-key">${parts.key}</span>
           <span class="profile-title">${parts.name}</span>
           ${p.key === "g6n4" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : ["g6speed","p12"].includes(p.key) ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
-        </span>
         <span class="profile-meta">CRC ${p.crc_hex || "n/a"}</span>
       `;
       btn.addEventListener("click", () => {
@@ -827,16 +849,16 @@
   function render() {
     if (!ui.card) return;
     ui.card.dataset.mode = state.mode;
-    document.getElementById("winStart").hidden = !IS_WINDOWS || state.busy ||
-      !["empty", "unsupported", "error"].includes(state.mode);
-    const connected = state.mode === "runtime" || state.mode === "dfu" || state.mode === "flashing";
-    const browserReady = hidSupported && window.isSecureContext;
-    const showFlash = true;
-    $("#linuxNotice").hidden = !linuxFlash;
-    installBtn.hidden = !linuxFlash || state.mode !== "runtime" || state.busy;
+    const connected = ["runtime", "dfu", "flashing"].includes(state.mode);
+    const browserReady = linuxFlash && window.isSecureContext;
+    const winStart = $("#winStart");
+    winStart.hidden = connected || state.busy;
+    winStart.classList.toggle("btn-primary", !browserReady);
+    $("#devicePanel").hidden = !state.device || !connected;
+    $("#linuxNotice").hidden = !browserReady || state.mode !== "runtime";
+    installBtn.hidden = !browserReady || state.mode !== "runtime" || state.busy;
     ui.flashBtn.hidden = state.busy;
-    ui.flashBtn.className = installBtn.hidden ? "btn btn-primary" : "btn btn-ghost";
-
+    const showFlash = true;
     if (ui.inner) ui.inner.hidden = true;
     if (ui.info) ui.info.hidden = false;
     if (ui.runtime) ui.runtime.hidden = true;
@@ -845,7 +867,7 @@
     if (ui.runtimeWindows) ui.runtimeWindows.hidden = !IS_WINDOWS;
     if (ui.flashPanel) ui.flashPanel.hidden = !showFlash;
     if (ui.connectBtn) {
-      ui.connectBtn.hidden = connected;
+      ui.connectBtn.hidden = connected || !browserReady || state.busy;
       ui.connectBtn.disabled = state.busy || !browserReady;
       const label = !hidSupported
         ? t(window.isSecureContext ? "connect.webhidUnavailable" : "connect.openHttps")
@@ -867,7 +889,7 @@
 
     switch (state.mode) {
       case "empty":
-        if (!hidSupported) {
+        if (!IS_WINDOWS && /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) && !browserReady) {
           ui.title.textContent = t(window.isSecureContext ? "unsupported.title.browser" : "unsupported.title.https");
           ui.text.textContent = t(window.isSecureContext ? "unsupported.body.browser" : "unsupported.body.https");
           break;
@@ -1291,7 +1313,7 @@
   }
 
   async function autoConnectKnown({ targetPid = null, timeout = 0, delay = 0 } = {}) {
-    if (!hidSupported || state.userDisconnected) return false;
+    if (!linuxFlash || state.userDisconnected) return false;
     const token = ++autoConnectToken;
     if (delay) await sleep(delay);
     const deadline = performance.now() + timeout;
@@ -1963,6 +1985,16 @@
     ui.dfuBtn?.addEventListener("click", connectDfu);
 
     ui.connectDfuBtn?.addEventListener("click", connectDfu);
+    for (const tab of $$("[data-group]")) {
+      tab.addEventListener("click", () => {
+        if (state.busy || tab.getAttribute("aria-pressed") === "true") return;
+        state.selected = tab.dataset.group === "main" ? "g6n4" : "p9";
+        render();
+      });
+    }
+    const showResults = () => { $("#test-results").open = true; };
+    $(".test-link").addEventListener("click", showResults);
+    if (location.hash === "#test-results") showResults();
     installBtn.addEventListener("click", startFlash);
     window.addEventListener("beforeunload", event => {
       if (state.mode === "flashing") {
@@ -2059,7 +2091,7 @@
     loadManifest();
     loadVersion();
     startVersionPoll();
-    autoConnectKnown({ timeout: 3000, delay: 250 });
+    if (linuxFlash) autoConnectKnown({ timeout: 3000, delay: 250 });
   }
 
   if (document.readyState === "loading") {

@@ -65,10 +65,7 @@
 .flash-panel h2,.setup-film h2 {font-size:27px;line-height:1.2;letter-spacing:-.035em;font-weight:670}
 .hex-link {display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:540;font-size:14px;color:var(--color-ink-2);background:none;padding:6px 0;border:0}
 #hexKey {color:var(--color-accent);font-family:var(--font-mono)}
-.profile-filter {display:flex;gap:26px;border-bottom:1px solid var(--color-rule)}
-.profile-filter button {font-size:15px;font-weight:570;color:var(--color-muted);background:transparent;padding:8px 0 12px;border:0;border-bottom:2px solid transparent;cursor:pointer}
-.profile-filter button[aria-pressed=true] {color:var(--color-ink);border-color:var(--violet)}
-.profile-grid {display:flex;flex-direction:column;background:none;border:0;border-radius:0}
+.profile-grid {display:flex;flex-direction:column;background:none;border:0;border-top:1px solid var(--color-rule);border-radius:0}
 .profile-grid .profile-card {
   display:grid;
   grid-template-columns:20px 112px 1fr auto 110px;
@@ -98,8 +95,6 @@
 .setup-film video {display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--color-paper)}
 .setup-film p,.steps p {line-height:1.55;font-size:15px;margin:12px 0;color:var(--color-muted)}
 .setup-film .btn {margin:8px 18px 0 0;border-color:#656271}
-.test-link {display:inline-block;font-size:14px;color:var(--violet);margin-top:12px}
-#test-results {scroll-margin-top:88px}
 .steps details {border-top:1px solid var(--color-rule);padding:17px 0}
 .steps summary {font-weight:550;cursor:pointer}
 .steps summary::marker,.steps a {color:var(--violet)}
@@ -136,7 +131,6 @@
   .profile-card .profile-title {grid-column:2/4;grid-row:2;font-size:14px}
   .profile-card .tag {grid-column:3;grid-row:1;font-size:12px}
   .flash-panel h2,.setup-film h2 {font-size:23px}
-  .profile-filter button {font-size:14px}
   .setup-film {grid-template-columns:1fr;gap:16px;margin:32px 0}
   .lang-menu {right:0}
 }

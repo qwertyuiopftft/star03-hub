@@ -12,7 +12,9 @@ const api = vm.runInNewContext([
 const catalog = require('../firmware/manifest.json').profiles;
 const fallback = JSON.parse(src.split('const FALLBACK_PROFILES = ')[1].split(';')[0].replace(/,\s*]/, ']'));
 assert.deepEqual(fallback, catalog.map(({key,file,crc,crc_hex})=>({key,file,crc,crc_hex})));
-assert.equal(catalog[0].key, 'g6n4');
+assert.deepEqual(catalog.map(p => p.key), ['g6n4','g6speed']);
+assert.deepEqual(fs.readdirSync('site/firmware').filter(f=>f.endsWith('.b64')).sort(),
+  catalog.map(p=>p.file).sort());
 (async()=>{
 for(const p of catalog){
  const data = Buffer.from(fs.readFileSync('site/firmware/'+p.file,'utf8'),'base64');

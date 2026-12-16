@@ -1,20 +1,17 @@
 {
-  "version": "0.5.3",
+  "version": "0.5.4",
   "date": "2026-12-16",
   "url": "",
   "repo": "https://github.com/qwertyuiopftft/star03-hub",
   "notes": {
     "en": [
-      "Linux browser flashing is back. The tablet now restarts between chip verification and writing.",
-      "The Windows app has a new progress bar and a USB log you can copy. The Wine test passed. Native WinUSB writes remain unverified."
+      "The browser and Windows app now offer two profiles, g6n4 and g6speed."
     ],
     "ru": [
-      "Вернули запись через браузер в Linux. После проверки чипа планшет перезапускается перед записью.",
-      "В приложении обновили индикатор записи и добавили копирование журнала USB. Запись через Wine прошла, проверка WinUSB в Windows ещё впереди."
+      "На сайте и в приложении для Windows остались два профиля — g6n4 и g6speed."
     ],
     "zh": [
-      "已恢复 Linux 浏览器刷写。验证芯片后设备先重启，再开始写入。",
-      "Windows 版更新了进度条，可复制 USB 日志。Wine 测试通过，尚待验证原生 WinUSB 写入。"
+      "网页及 Windows 应用仅提供 g6n4 和 g6speed 两种配置。"
     ]
   }
 }

@@ -2,11 +2,10 @@ const fs = require('node:fs');
 const {profiles} = require('../site/firmware/manifest.json');
 const assert = require('node:assert/strict');
 
-// Keep the native image table stable. The UI displays the website order.
-const order = ['p8', 'g6speed', 'p9', 'p12', 'v10', 'stock', 'g6n4', 'g5'];
-const images = order.map(key => profiles.find(p => p.key === key));
-assert.deepEqual(profiles.map(p => p.key), [6,1,7,0,2,3,4,5].map(i => order[i]));
+const images = profiles;
+assert.deepEqual(images.map(p => p.key), ['g6n4', 'g6speed']);
 for (const {key, file, stream_bytes} of images) {
+  assert.equal(file, key + '.b64');
   const data = Buffer.from(fs.readFileSync('../site/firmware/' + file,'utf8'), 'base64');
   assert.equal(data.length, stream_bytes);
   console.log('static const unsigned char img_' + key + '[]={');

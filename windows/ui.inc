@@ -122,26 +122,25 @@ static void draw(HDC c) {
   const int x = 456, w = 448;
   if (state == READY) {
     label(c, x, 30, 32, 700, FG, "Choose firmware");
-    label(c, x, 84, 16, 600, tab ? DIM : LAV, "Main profiles");
-    label(c, x + 156, 84, 16, 600, tab ? LAV : DIM, "Other & recovery");
+    label(c, x, 84, 16, 500, DIM, "XP-Pen Star 03 V2    /    UG901_BPU1006_V11");
     box(c, x, 115, w, 1, RULE, 0);
-    box(c, x + tab * 156, 114, tab ? 138 : 109, 3, LAV, 0);
-    for (int j = 0; j < 4; j++) {
-      int i = tab * 4 + j, y = 130 + j * 74, sel = slot == i;
-      if (sel || hover == j)
-        box(c, x - 9, y, w + 18, 70, sel ? RGB(47, 43, 63) : RGB(35, 33, 45),
-            9);
-      if (!sel && slot != i + 1 && j != 3)
-        box(c, x, y + 71, w, 1, RULE, 0);
-      box(c, x + 6, y + 24, 20, 20, sel ? LAV : DIM, 10);
-      box(c, x + 8, y + 26, 16, 16, sel ? RGB(47, 43, 63) : BG, 8);
+    for (int i = 0; i < (int)NIMAGES; i++) {
+      int y = ROW_TOP + i * ROW_HEIGHT, sel = slot == i;
+      COLORREF fill = sel ? RGB(47, 43, 63) : hover == i ? RGB(35, 33, 45) : BG;
+      box(c, x - 9, y, w + 18, ROW_HEIGHT - 6, fill, 9);
+      box(c, x + 6, y + 30, 20, 20, sel ? LAV : DIM, 10);
+      box(c, x + 8, y + 32, 16, 16, fill, 8);
       if (sel)
-        box(c, x + 11, y + 29, 10, 10, LAV, 5);
-      label(c, x + 42, y + 10, 20, 700, sel ? LAV : FG, titles[i]);
-      label(c, x + 42, y + 37, 15, 400, DIM, desc[i]);
-      snprintf(s, sizeof s, "0x%04X", profiles[order[i]].crc);
-      label(c, x + 368, y + 24, 15, 500, DIM, s);
+        box(c, x + 11, y + 35, 10, 10, LAV, 5);
+      label(c, x + 42, y + 14, 20, 700, sel ? LAV : FG, profiles[i].name);
+      label(c, x + 42, y + 43, 15, 400, DIM, desc[i]);
+      snprintf(s, sizeof s, "0x%04X", profiles[i].crc);
+      label(c, x + 368, y + 30, 15, 500, DIM, s);
     }
+    box(c, x, 318, w, 1, RULE, 0);
+    label(c, x, 344, 18, 600, FG, "Before you start");
+    label(c, x, 378, 15, 400, DIM, "Connect one tablet. Use WinUSB only on the");
+    label(c, x, 401, 15, 400, DIM, "bootloader interface 28BD:1227 MI_00.");
     label(c, x, 444, 16, 600, FG,
           "Close tablet drivers and lift the pen at least 5 cm.");
     label(c, x, 469, 15, 400, DIM,

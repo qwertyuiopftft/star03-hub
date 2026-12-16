@@ -14,7 +14,7 @@
   const USB_LANG_EN = 0x0409;
   const SUCCESS_HIDE_MS = 8000;
   const SUCCESS_HIDE_PENDING_MS = 15000;
-  const APP_VERSION = "0.5.3";
+  const APP_VERSION = "0.5.4";
   const VERSION_POLL_MS = 5 * 60 * 1000;
   // WebUSB cannot claim the tablet's HID interfaces on Windows, so the
   // browser-side DFU entry only works on Linux. Windows users get the native
@@ -25,11 +25,6 @@
 
   const TRANSLATIONS = {
     en: {
-      "tested.link": "Test results",
-      "profiles.main": "Main",
-      "profiles.more": "Other & recovery",
-      "tested.title": "What has been tested?",
-      "tested.text": "On one Star 03 V2 we installed g6speed in Chromium on Linux and with a test build under Wine using a Linux USB bridge. Both writes passed all 3,200 frames and returned CRC 0xE4A6. The Windows app is in beta. Native WinUSB writes still need verification.",
       "hub.revision": "Which tablets are compatible?",
       "hub.check": "Match both codes below. Some UGEE M708 V2 boards have different hardware. Stop if either code differs.",
       "hub.driver": "Close the driver before updating. Restart it when the tablet reconnects. Keep your area and rotation. Disable filters to test raw input.",
@@ -61,7 +56,7 @@
       "flashing.title": "Update in progress",
       "flashing.body": "Do not unplug the tablet or close this tab.",
       "done.title": "Update complete",
-      "done.body": "The tablet will reconnect automatically. To roll back, select v10 or stock.",
+      "done.body": "The tablet will reconnect automatically.",
       "error.title": "Error",
       "error.body": "Reconnect the tablet and try again.",
       "info.device": "Device",
@@ -182,11 +177,6 @@
       "error.firmwareTruncated": "Firmware file is truncated.",
     },
     ru: {
-      "tested.link": "Результаты проверки",
-      "profiles.main": "Основные",
-      "profiles.more": "Другие и откат",
-      "tested.title": "Что проверено на планшете?",
-      "tested.text": "На Star 03 V2 записали g6speed из Chromium в Linux и через тестовую сборку приложения под Wine с доступом к USB через Linux. Оба раза прошли все 3200 кадров, CRC совпал с 0xE4A6. Приложение для Windows пока в бете. Осталось проверить запись через WinUSB в самой Windows.",
       "hub.revision": "Как проверить совместимость?",
       "hub.check": "Сверьте оба кода ниже. У некоторых UGEE M708 V2 другая плата. Если код не совпадает, остановитесь.",
       "hub.driver": "Перед прошивкой закройте драйвер. Когда планшет снова подключится, запустите его. Сохраните свою область и поворот. Для проверки отключите фильтры.",
@@ -218,7 +208,7 @@
       "flashing.title": "Идёт обновление",
       "flashing.body": "Не отключайте планшет и не закрывайте вкладку.",
       "done.title": "Прошивка обновлена",
-      "done.body": "Планшет подключится автоматически. Для отката выберите v10 или stock.",
+      "done.body": "Планшет подключится автоматически.",
       "error.title": "Ошибка",
       "error.body": "Переподключите планшет и попробуйте снова.",
       "info.device": "Устройство",
@@ -339,11 +329,6 @@
       "error.firmwareTruncated": "Файл прошивки обрезан.",
     },
     zh: {
-      "tested.link": "测试结果",
-      "profiles.main": "常用",
-      "profiles.more": "其他与恢复",
-      "tested.title": "实机测试结果",
-      "tested.text": "在一台 Star 03 V2 上通过 Linux Chromium 和 Wine 测试版（Linux USB 桥接）分别刷写了 g6speed。两次均完成 3200 帧，CRC 为 0xE4A6。Windows 版仍为测试版，待验证原生 WinUSB 写入。",
       "hub.revision": "哪些设备兼容？",
       "hub.check": "请核对下方两个编号。部分 UGEE M708 V2 使用不同的主板，编号不同请停止。",
       "hub.driver": "更新前关闭驱动程序，设备重新连接后再启动。保留工作区域和旋转设置，测试原始输入时关闭滤波器。",
@@ -375,7 +360,7 @@
       "flashing.title": "正在更新",
       "flashing.body": "请勿断开平板或关闭此标签页。",
       "done.title": "更新完成",
-      "done.body": "平板将自动重新连接。如需回滚，请选择 v10 或 stock。",
+      "done.body": "平板将自动重新连接。",
       "error.title": "错误",
       "error.body": "请重新连接平板后重试。",
       "info.device": "设备",
@@ -533,46 +518,10 @@
     "Быстрый XY с нажимом",
     "快速 XY 和压感"
   ],
-  "g5": [
-    "6 XY samples · raw",
-    "6 замеров XY без сглаживания",
-    "6 次 XY 采样，无平滑"
-  ],
-  "p8": [
-    "Raw coordinates + pressure",
-    "Координаты с нажимом",
-    "原始坐标和压感"
-  ],
-  "p9": [
-    "Pressure on demand",
-    "Нажим по запросу",
-    "按需压感"
-  ],
-  "p12": [
-    "Light smoothing",
-    "Лёгкое сглаживание",
-    "轻度平滑"
-  ],
-  "v10": [
-    "Earlier custom firmware",
-    "Предыдущая версия",
-    "旧版自定义固件"
-  ],
-  "stock": [
-    "Factory firmware",
-    "Заводская прошивка",
-    "原厂固件"
-  ]
 };
   const FALLBACK_PROFILES = [
     {"key": "g6n4", "file": "g6n4.b64", "crc": 19372, "crc_hex": "0x4BAC"},
     {"key": "g6speed", "file": "g6speed.b64", "crc": 58534, "crc_hex": "0xE4A6"},
-    {"key": "g5", "file": "g5.b64", "crc": 41378, "crc_hex": "0xA1A2"},
-    {"key": "p8", "file": "p8.b64", "crc": 236, "crc_hex": "0x00EC"},
-    {"key": "p9", "file": "p9.b64", "crc": 47200, "crc_hex": "0xB860"},
-    {"key": "p12", "file": "p12.b64", "crc": 26546, "crc_hex": "0x67B2"},
-    {"key": "v10", "file": "v10.b64", "crc": 55039, "crc_hex": "0xD6FF"},
-    {"key": "stock", "file": "stock.b64", "crc": 53861, "crc_hex": "0xD265"},
   ];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -722,18 +671,11 @@
     return { key: profile.key, name: PROFILE_NAMES[profile.key][index] };
   }
 
-  const mainProfiles = new Set(["g6n4", "g6speed", "g5", "p8"]);
   function renderProfiles() {
     if (!ui.profileGrid) return;
     ui.profileGrid.innerHTML = "";
-    const main = mainProfiles.has(state.selected);
     $("#hexKey").textContent = state.selected;
-    for (const tab of $$("[data-group]")) {
-      tab.disabled = state.busy;
-      tab.setAttribute("aria-pressed", String(main === (tab.dataset.group === "main")));
-    }
     for (const p of state.profiles) {
-      if (mainProfiles.has(p.key) !== main) continue;
       const parts = profileDisplay(p);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -745,13 +687,12 @@
         <span class="selector" aria-hidden="true"></span>
           <span class="profile-key">${parts.key}</span>
           <span class="profile-title">${parts.name}</span>
-          ${p.key === "g6n4" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : ["g6speed","p12"].includes(p.key) ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
+          ${p.key === "g6n4" ? `<span class="tag tag-mint">${t("tag.recommended")}</span>` : p.key === "g6speed" ? `<span class="tag tag-amber">${t("tag.experimental")}</span>` : ""}
         <span class="profile-meta">CRC ${p.crc_hex || "n/a"}</span>
       `;
       btn.addEventListener("click", () => {
         if (state.busy || state.mode === "flashing") return;
         state.selected = p.key;
-        renderProfiles();
         render();
       });
       ui.profileGrid.appendChild(btn);
@@ -1958,7 +1899,7 @@
 
   async function loadManifest() {
     try {
-      const res = await fetch("firmware/manifest.json?v=54");
+      const res = await fetch("firmware/manifest.json?v=59");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const manifest = await res.json();
       const matches = Array.isArray(manifest.profiles) &&
@@ -1985,16 +1926,6 @@
     ui.dfuBtn?.addEventListener("click", connectDfu);
 
     ui.connectDfuBtn?.addEventListener("click", connectDfu);
-    for (const tab of $$("[data-group]")) {
-      tab.addEventListener("click", () => {
-        if (state.busy || tab.getAttribute("aria-pressed") === "true") return;
-        state.selected = tab.dataset.group === "main" ? "g6n4" : "p9";
-        render();
-      });
-    }
-    const showResults = () => { $("#test-results").open = true; };
-    $(".test-link").addEventListener("click", showResults);
-    if (location.hash === "#test-results") showResults();
     installBtn.addEventListener("click", startFlash);
     window.addEventListener("beforeunload", event => {
       if (state.mode === "flashing") {

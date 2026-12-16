@@ -135,5 +135,5 @@ int main(void) {
       if (fault == 6 || fault == 7)
         assert(commands == 1);
     }
-  puts("PASS: 8 images, 64 cases");
+  printf("PASS: %zu images, %zu cases\n", NIMAGES, NIMAGES * 8);
 }

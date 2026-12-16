@@ -287,23 +287,15 @@ static int single_tablet(void) {
 #include "tablet.h"
 enum { W = 944, H = 608, READY, CHECK, REVIEW, WRITE, DONE, ERR, LINK };
 static HWND win;
-static int state = READY, slot = 0, tab = 0, pct = 0, oldcrc = -1, hover = -1,
+static int state = READY, slot = 0, pct = 0, oldcrc = -1, hover = -1,
            pressed = -1, copied = 0;
 static double shown;
-static const int order[] = {6, 1, 7, 0, 2, 3, 4, 5};
+enum { ROW_TOP = 130, ROW_HEIGHT = 86 };
 static const char *desc[] = {"Four XY samples, no smoothing",
-                             "Faster sorting, no smoothing",
-                             "Six XY samples, no smoothing",
-                             "Raw coordinates with pressure",
-                             "Pressure on demand",
-                             "Light smoothing",
-                             "Earlier custom firmware",
-                             "Factory image for this revision"};
-static const char *titles[] = {
-    "g6n4", "g6speed   /   Beta",     "g5",  "p8",
-    "p9",   "p12   /   Experimental", "v10", "Stock"};
+                             "Fast XY, raw coordinates and pressure"};
+_Static_assert(NIMAGES == sizeof desc / sizeof desc[0], "Unexpected firmware list");
 static const char *errorText;
-static const Image *selected(void) { return &profiles[order[slot]]; }
+static const Image *selected(void) { return &profiles[slot]; }
 #include "ui.inc"
 static void release_device(void) {
   if (usb) {
@@ -420,10 +412,8 @@ static int hit(int x, int y) {
     return 4;
   if (state != READY || x < 447 || x > 913)
     return -1;
-  if (y >= 78 && y < 117 && x < 760)
-    return x < 600 ? 5 : 6;
-  if (y >= 130 && y < 426)
-    return (y - 130) / 74;
+  if (y >= ROW_TOP && y < ROW_TOP + (int)NIMAGES * ROW_HEIGHT)
+    return (y - ROW_TOP) / ROW_HEIGHT;
   return -1;
 }
 static void click(int h) {
@@ -479,12 +469,8 @@ static void click(int h) {
       errorText = "Could not start USB worker.";
       state = ERR;
     }
-  } else if (state == READY) {
-    if (h >= 5) {
-      tab = h - 5;
-      slot = 4 * tab;
-    } else
-      slot = 4 * tab + h;
+  } else if (state == READY && (unsigned)h < NIMAGES) {
+    slot = h;
   }
   InvalidateRect(win, NULL, FALSE);
 }
@@ -545,10 +531,8 @@ static LRESULT CALLBACK wnd(HWND w, UINT m, WPARAM a, LPARAM b) {
     if (a == VK_ESCAPE)
       SendMessage(w, WM_CLOSE, 0, 0);
     if (state == READY) {
-      if (a == VK_TAB)
-        click(5 + !tab);
-      if (a == VK_DOWN || a == VK_UP)
-        click((slot + (a == VK_DOWN ? 1 : 3)) % 4);
+      if (a == VK_TAB || a == VK_DOWN || a == VK_UP)
+        click((slot + (a == VK_UP ? NIMAGES - 1 : 1)) % NIMAGES);
     }
     return 0;
   case WM_APP + 1:

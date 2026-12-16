@@ -15,4 +15,6 @@ Both builds generate the embedded image table from [the web catalog](../site/fir
 
 Run `node site/tools/test_hub.cjs` from the repository root for browser image validation and simulated chip checks. The native build runs eight simulated cases per image. The optional Linux command `bash windows/build.sh video` uses Wine to capture simulated screens without opening USB.
 
-A Windows diagnostic received a valid STATUS reply. Another run failed with OUT error 31. The cause remains unknown. The simulated tests cannot verify physical WinUSB transfers.
+On the tested Star 03 V2, READ_CRC triggers a delayed restart even when used to check the chip ID. The app releases the probe handle, waits for the restart and opens a new DFU session on the same USB port before it offers installation.
+
+The g6speed test under Wine used a Linux HID bridge. The tablet accepted 3,200 reports and returned CRC 0xE4A6. Native Windows WinUSB still needs a hardware test. If error 31 appears, click **Copy log** and note which command failed.

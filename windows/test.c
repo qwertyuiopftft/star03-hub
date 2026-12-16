@@ -2,6 +2,7 @@
 #include <assert.h>
 static const Image *img;
 static uint8_t buf[256], resp[64];
+static int reset_pending;
 static int escape, len, erased, finalized, fault;
 static size_t pos;
 static uint8_t flash[SIZE];
@@ -50,7 +51,7 @@ static int send64(uint8_t *p) {
       int size = 1;
       switch (buf[0]) {
       case 2:
-        assert(!erased);
+        assert(!erased && !reset_pending);
         erased = 1;
         memset(flash, 255, SIZE);
         used = page = 0;
@@ -64,6 +65,7 @@ static int send64(uint8_t *p) {
         pos += len - 3;
         break;
       case 4: {
+        reset_pending = 1;
         uint32_t addr, n;
         memcpy(&addr, buf + 1, 4);
         memcpy(&n, buf + 5, 4);
@@ -120,7 +122,10 @@ int main(void) {
       img = &profiles[i];
       pos = erased = finalized = 0;
       len = escape = commands = fragments = 0;
-      int ok = install(img, 0x7777);
+      int checked = identify() && read_crc(BASE, SIZE) == 0x7777;
+      assert(reset_pending);
+      reset_pending = 0; // Reconnect to a fresh DFU session.
+      int ok = install(img, checked);
       assert(fragments == 0);
       if (!fault)
         printf("Model %s commands=%u continuation_reports=%u\n", img->name,

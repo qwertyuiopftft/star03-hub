@@ -4,9 +4,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#ifndef STAR03_DELAY_MS
-#define STAR03_DELAY_MS(ms) ((void)0)
-#endif
 typedef struct {
   const char *name;
   const uint8_t *data;
@@ -93,7 +90,10 @@ static int check_image(const Image *img) {
   }
   return 0;
 }
+#ifndef STAR03_EXCHANGE
 static int send64(uint8_t *data);
+static int receive64(uint8_t *data);
+#endif
 // Include escaping and both checksum bytes in the report budget.
 static size_t next_chunk(const Image *img, size_t pos) {
   uint8_t body[232] = {3}, frame[576];
@@ -120,7 +120,6 @@ static int plan_image(const Image *img) {
   }
   return 1;
 }
-static int receive64(uint8_t *data);
 static int transaction(int cmd, const uint8_t *data, size_t len,
                        uint8_t *reply) {
   uint8_t body[232], wire[576] = {0}, buf[64];
@@ -132,12 +131,17 @@ static int transaction(int cmd, const uint8_t *data, size_t len,
   size_t total = encode_frame(wire, body, len + 1);
   if (!total || total > 64)
     return -1;
-  for (size_t i = 0; i < total; i += 64)
-    if (!send64(wire + i))
-      return -1;
+#ifdef STAR03_EXCHANGE
+  int n = STAR03_EXCHANGE(cmd, wire, buf);
+  if (cmd == 5)
+    return n;
+#else
+  if (!send64(wire))
+    return -1;
   if (cmd == 5)
     return 0;
   int n = receive64(buf);
+#endif
   if (n < 1)
     return -1;
   int r = decode(buf, n, cmd, reply);
@@ -160,26 +164,28 @@ static int identify(void) {
       return 0;
   return 1;
 }
-static int install(const Image *img, int initial) {
+static int install(const Image *img, int verified) {
   uint8_t reply[64];
-  if (initial < 0 || !plan_image(img) || !identify() ||
-      read_crc(BASE, SIZE) != initial)
+  // READ_CRC schedules a reset. Probe the chip in a separate session.
+  if (!verified || !plan_image(img))
     return 0;
   PROGRESS(1);
-  puts("Erasing application. Keep USB connected.");
+  printf("Erasing application. Keep USB connected.\n");
   if (transaction(2, NULL, 0, reply) < 0)
     return 0;
-  STAR03_DELAY_MS(500);
+
   for (size_t i = 0, idx = 0; i < img->size; idx++) {
     size_t end = next_chunk(img, i);
     if (idx < 3)
       printf("Programming chunk %zu (%zu HEX bytes)\n", idx + 1, end - i);
-    if (end == i || transaction(3, img->data + i, end - i, reply) < 0)
+    if (end == i || transaction(3, img->data + i, end - i, reply) < 0) {
+      printf("Programming failed at chunk %zu, offset %zu\n", idx + 1, i);
       return 0;
+    }
     i = end;
-    if (idx % 32 == 0)
+    if (idx % 8 == 0)
       PROGRESS(2 + 94 * i / img->size);
-    STAR03_DELAY_MS(10);
+
     if (idx % 100 == 0)
       printf("\rWriting %zu%%   ", 100 * i / img->size);
   }
@@ -188,5 +194,8 @@ static int install(const Image *img, int initial) {
   printf("\nExpected %04X, received %04X\n", img->crc, result);
   if (result != img->crc)
     return 0;
-  return transaction(5, NULL, 0, reply) == 0;
+  // A verified image can restart before the last USB transfer completes.
+  if (transaction(5, NULL, 0, reply) != 0)
+    printf("Finalize unconfirmed, waiting for runtime.\n");
+  return 1;
 }

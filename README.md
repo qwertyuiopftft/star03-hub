@@ -1,6 +1,6 @@
 ![Star03 HUB — XP-Pen Star 03 V2](windows/docs/banner.png)
 
-[Windows x64 beta](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Linux firmware downloads](https://star03-hub.akmoy44.workers.dev/) · [45-second walkthrough](https://star03-hub.akmoy44.workers.dev/#setup-video) · [Русский](README_RU.md)
+[Windows x64 beta](https://star03-hub.akmoy44.workers.dev/downloads/Star03-Hub-x64-beta.exe) · [Linux web flasher](https://star03-hub.akmoy44.workers.dev/) · [45-second walkthrough](https://star03-hub.akmoy44.workers.dev/#setup-video) · [Русский](README_RU.md)
 
 I built this for my XP-Pen Star 03 V2 to get raw pen coordinates at close to 1,000 reports per second. The Windows app and the website now offer the same eight firmware images.
 
@@ -13,7 +13,7 @@ Connect one tablet and close OpenTabletDriver or the XP-Pen driver. Keep the pen
 | Platform | How to start |
 | --- | --- |
 | Windows x64 | Run the standalone EXE. Choose a profile and click **Check tablet**. Review the chip ID and profile before confirming **Install firmware**. |
-| Linux | Select a profile and click **Download HEX**. Browser writes are disabled after USB failures following erase. Installation requires a compatible local updater. |
+| Linux | In Chromium, connect the tablet, select a profile and click **Check tablet**. Grant USB access. Select TABLET again after the chip check, then confirm the write. |
 
 The Windows beta needs WinUSB on **bootloader interface 28BD:1227 MI_00 only**. Keep the HID drivers on the normal device (`28BD:0907`). The app does not install drivers. A complete Windows flash still needs testing on hardware. Diagnostics have returned intermittent OUT error 31.
 

@@ -1,11 +1,20 @@
 {
-  "version": "0.5.2",
-  "date": "2026-12-14",
+  "version": "0.5.3",
+  "date": "2026-12-16",
   "url": "",
   "repo": "",
   "notes": {
-    "en": ["Windows has a new desktop launcher. Hardware testing is pending.", "The browser checks the image and chip ID before erasing.", "Added g6speed as an experimental profile."],
-    "ru": ["Новый загрузчик для Windows пока ждёт проверки на устройстве.", "Сайт проверяет образ и код чипа перед стиранием.", "Добавлен экспериментальный профиль g6speed."],
-    "zh": ["新版 Windows 桌面刷写器尚待实机验证。", "擦除前检查固件和芯片编号。", "新增实验性 g6speed 配置。"]
+    "en": [
+      "Linux browser flashing is back. The tablet now restarts between chip verification and writing.",
+      "The Windows beta has a new progress bar and a USB log you can copy. Native Windows testing is pending."
+    ],
+    "ru": [
+      "Вернули запись через браузер в Linux. После проверки чипа планшет перезапускается перед записью.",
+      "В Windows-бете обновили индикатор записи и добавили копирование журнала USB. Проверка в самой Windows ещё впереди."
+    ],
+    "zh": [
+      "已恢复 Linux 浏览器刷写。验证芯片后设备先重启，再开始写入。",
+      "Windows 测试版更新了进度条，可复制 USB 日志。仍需在 Windows 上验证。"
+    ]
   }
 }

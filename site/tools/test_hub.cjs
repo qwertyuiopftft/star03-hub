@@ -55,4 +55,65 @@ for(let i=0;i<4;i++){
  id[i]^=1;
 }
 console.log('revision check OK');
+// The tested bootloader resets after a CRC query. No erase may follow a
+// DEVID read on that handle, even if STATUS still replies for a moment.
+const noop = () => {};
+async function testSessions(fault) {
+  const state = {mode: 'runtime'};
+  const profile = catalog[1];
+  const trace = [];
+  let session = 0, confirmed = false, finished = false;
+  const context = {
+    ...api, state, linuxFlash:true, ui:{}, $:()=>({}), t:key=>key,
+    cancelAutoConnect:noop, resetSuccess:noop, setProgress:noop, setFlashStatus:noop,
+    setMode:mode=>{state.mode=mode}, logLine:noop, render:noop, sleep:noop,
+    hex:noop, profileDisplay:()=>profile, scheduleSuccessHide:noop,
+    SUCCESS_HIDE_PENDING_MS:1, autoConnectKnown:noop, selectedProfile:()=>profile,
+    loadFirmware:()=>Buffer.from(fs.readFileSync('site/firmware/'+profile.file,'utf8'),'base64'),
+    splitRecords:api.splitRecords, validateImage:api.validateImage,
+    closeCurrent(){state.transport=null},
+    bootSession(first) {
+      session++;
+      assert.equal(first,session===1);
+      if(!first && fault==='no reboot') throw Error('no runtime');
+      state.transport = {
+        async transact(cmd,query) {
+          trace.push([session,cmd]);
+          if (session===1) {
+            if (fault==='chip') return [0,0];
+            return transport.transact(cmd,query);
+          }
+          if(cmd===1) return fault==='status' ? [1,3] : [1,2];
+          if(cmd===3 && fault==='write') throw Error('USB error');
+          if(cmd===4) return fault==='crc' ? [0,0] : [profile.crc&255, profile.crc>>8];
+          return [];
+        },
+        finalize(){finished=true}
+      };
+    },
+    async gesture(label,action) {
+      if(fault==='cancel') throw Error('cancelled');
+      confirmed=true;
+      return action();
+    }
+  };
+  await vm.runInNewContext([
+    section('  const VENDOR_ID','  // Vendor firmware'),
+    section('  function writeU32LE(', '  // ---'),
+    section('  async function statusProbe()', '  async function downloadHex()'),
+    'startFlash()'
+  ].join('\n'),context);
+  const writes=trace.filter(([,op])=>op===3);
+  const erases=trace.filter(([,op])=>op===2);
+  const canWrite=['ok','crc','write'].includes(fault);
+  assert.deepEqual(erases,canWrite?[[2,2]]:[],fault);
+  assert.equal(writes.length,canWrite?(fault==='write'?1:3200):0,fault);
+  assert.ok(writes.every(([id])=>confirmed && id===2));
+  assert.equal(finished,fault==='ok',fault);
+  assert.equal(state.mode,fault==='ok'?'done':'error',fault);
+}
+for(const fault of ['ok','chip','no reboot','cancel','status','write','crc'])
+  await testSessions(fault);
+console.log('DFU session and failure checks OK');
+
 })().catch(e=>{console.error(e);process.exitCode=1});

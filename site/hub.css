@@ -144,3 +144,14 @@
 #backups summary {cursor:pointer;}
 #backupList {display:grid; gap:8px; margin:12px 0;}
 #backupList .hex-link {display:block; width:fit-content; text-align:left; overflow-wrap:anywhere; white-space:normal;}
+
+.restore-actions {margin-top:14px;}
+#restoreFile {display:none;}
+.restore-box {margin-top:18px; padding:16px; border:1px solid var(--color-rule); border-radius:8px; background:#1b1a23;}
+.restore-head {display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; font-size:14px; color:var(--color-muted);}
+.restore-head strong {color:var(--color-ink); overflow-wrap:anywhere; font-family:var(--font-mono); font-size:13px;}
+#restoreCrc {color:var(--color-accent); font-family:var(--font-mono); font-size:13px;}
+.restore-note {margin:10px 0 0; color:var(--color-muted); font-size:14px; line-height:1.5;}
+.restore-box .flash-row {margin-top:12px;}
+.backup-row {display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px;}
+.restore-link {color:var(--violet); font-weight:600;}

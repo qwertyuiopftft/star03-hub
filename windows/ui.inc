@@ -7,6 +7,7 @@ enum {
   PAD = 10,
   REPLAY = 11,
   HELP = 12,
+  RESTORE_LINK = 13,
   CONTROLS
 };
 enum { FRAME_TICK = 1, USB_REFRESH, COPY_TIMEOUT };
@@ -68,6 +69,28 @@ static void checkmark(int x, int y, Color k) {
   line(x - 4.7, y, x - 1.3, y + 3.4, 2, k);
   line(x - 1.3, y + 3.4, x + 5.2, y - 3.8, 2, k);
 }
+static void fitted(int x, int y, int maxw, int sz, int weight, Color k,
+                   const char *s) {
+  char text[160];
+  snprintf(text, sizeof text, "%s", s ? s : "");
+  while (sz > 13 && glyphs(text, sz, weight)->w > maxw)
+    sz--;
+  if (glyphs(text, sz, weight)->w <= maxw) {
+    label(x, y, sz, weight, k, text);
+    return;
+  }
+  size_t n = strlen(text);
+  while (n > 3) {
+    char cut[160];
+    snprintf(cut, sizeof cut, "%.*s...", (int)(n - 1), text);
+    if (glyphs(cut, sz, weight)->w <= maxw) {
+      label(x, y, sz, weight, k, cut);
+      return;
+    }
+    n--;
+  }
+  label(x, y, sz, weight, k, text);
+}
 static void caption(void) {
   box(849, 7, 40, 34, tint(BG, RULE, hot[MINI]), 6);
   box(891, 7, 43, 34, tint(BG, 0xb73350, hot[EXIT_APP]), 6);
@@ -99,8 +122,25 @@ static void steps(void) {
       line(x + 73, 31, x + 93, 31, 1.4, RULE);
   }
 }
+static void restore_card(void) {
+  box(456, 130, 448, 160, RULE, 9);
+  box(457, 131, 446, 158, 0x23222c, 8);
+  label(476, 146, 15, 700, LAV, "Selected HEX backup");
+  fitted(476, 169, 408, 20, 700, FG, restoreName);
+  char crc[32];
+  snprintf(crc, sizeof crc, "CRC 0x%04X", restoreImage.crc);
+  label(476, 199, 18, 700, ACC, crc);
+  label(476, 231, 16, 400, DIM,
+        "Connect the tablet in normal mode.");
+  label(476, 254, 16, 400, DIM,
+        "Use only a backup from this tablet.");
+}
 static void choices(void) {
-  label(456, 69, 35, 700, FG, "Choose firmware");
+  label(456, 69, 35, 700, FG,
+        restoreSelected ? "Restore from backup" : "Choose firmware");
+  if (restoreSelected)
+    restore_card();
+  else
   for (int i = 0; i < 2; i++) {
     int y = ROW_TOP + i * ROW_HEIGHT;
     double weight = smooth(i ? pick : 1 - pick);
@@ -137,10 +177,15 @@ static void choices(void) {
           "Close tablet drivers and move the pen 5 cm away.");
     label(456, 400, 18, 400, DIM,
           "Checking restarts the tablet in bootloader mode.");
-    label(456, 440, 17, 700, linkMode == 3 ? WARN : FG,
-          linkMode == 3   ? "Disconnect extra tablets to continue."
-          : linkMode == 0 ? "Connect one XP-Pen Star 03 V2 by USB."
-                          : "WinUSB is required on 28BD:1227 MI_00.");
+    const char *hint =
+        linkMode == 3 ? "Disconnect extra tablets to continue."
+        : linkMode == 0 || linkMode == -1
+            ? "Connect one Star 03 V2 or M708 V2."
+        : linkMode == 2 ? "Reconnect in normal pen mode."
+            : "WinUSB is required on 28BD:1227 MI_00.";
+    label(456, 440, 17, 700,
+          linkMode == 3 || (linkMode == 2) ? WARN : FG,
+          hint);
     label(456, 465, 16, 400, DIM, "Supported revision   /   UG901_BPU1006_V11");
   }
 }
@@ -161,16 +206,30 @@ static void details(void) {
   char text[128];
   const char *heading = state == CHECK && backupProgress >= 0
                             ? "Saving a backup"
-                        : state == CHECK  ? "Checking tablet"
-                        : state == REVIEW ? "Ready to install"
-                        : state == WRITE  ? "Installing firmware"
-                        : state == DONE   ? "Firmware installed"
-                        : state == LINK   ? "Waiting for USB"
+                        : state == CHECK
+                            ? "Checking tablet"
+                        : state == REVIEW
+                            ? (restoreSelected ? "Ready to restore"
+                                               : "Ready to install")
+                        : state == WRITE
+                            ? (restoreSelected ? "Restoring backup"
+                                               : "Installing firmware")
+                        : state == DONE
+                            ? (restoreSelected ? "Backup restored"
+                                               : "Firmware installed")
+                        : state == LINK ? "Waiting for USB"
+                        : restoreSelected ? "Restore stopped"
                                           : "Update stopped";
   label(456, 69, 35, 700, FG, heading);
-  snprintf(text, sizeof text, "%s    /    CRC 0x%04X", selected()->name,
-           selected()->crc);
-  label(456, 121, 18, 700, LAV, text);
+  if (restoreSelected) {
+    snprintf(text, sizeof text, "%s  /  CRC 0x%04X", restoreName,
+             selected()->crc);
+    fitted(456, 121, 448, 18, 700, LAV, text);
+  } else {
+    snprintf(text, sizeof text, "%s    /    CRC 0x%04X", selected()->name,
+             selected()->crc);
+    label(456, 121, 18, 700, LAV, text);
+  }
   box(456, 161, 448, 1, RULE, 0);
   if (state == CHECK && backupProgress >= 0) {
     snprintf(text, sizeof text, "%d%%", 100 * backupProgress / SIZE);
@@ -181,8 +240,8 @@ static void details(void) {
       box(456, 266, edge, 8, ACC, edge < 8 ? edge / 2 : 4);
     label(456, 310, 19, 700, FG, "Reading the current firmware");
     label(456, 348, 17, 400, DIM,
-          "This can take over an hour. Keep USB connected.");
-    label(456, 376, 17, 400, DIM, "The tablet will reconnect many times.");
+          "Keep USB connected until the check finishes.");
+    label(456, 376, 17, 400, DIM, "D265 uses fast copy. Other images use a full read.");
     label(456, 426, 17, 700, LAV, "Documents / Star03 Backups");
   } else if (state == CHECK) {
     const char *names[] = {"Open the bootloader", "Verify the chip",
@@ -208,7 +267,8 @@ static void details(void) {
     box(456, 348, 448, 1, RULE, 0);
     label(456, 367, 19, 700, WARN,
           oldcrc == selected()->crc
-              ? "This version is already installed."
+              ? (restoreSelected ? "This backup is already installed."
+                                 : "This version is already installed.")
               : "This will replace your current firmware.");
     label(456, 404, 18, 400, DIM, "Keep USB connected and the pen away.");
     label(456, 431, 18, 400, DIM,
@@ -257,7 +317,9 @@ static void draw(void) {
   else
     details();
   int waiting =
-      state == READY && (linkMode == 0 || linkMode == 3 || linkMode == -1);
+      state == READY &&
+      (linkMode == 0 || linkMode == 3 || linkMode == -1 ||
+       (linkMode == 2));
   int saving = state == CHECK && backupProgress >= 0;
   int off = (busy() && !saving) || waiting;
   Color fill = off                 ? RULE
@@ -265,14 +327,22 @@ static void draw(void) {
                                    : tint(ACC, 0xe8ff9c, hot[ACTION]);
   box(456, 515, 448, 51, fill, 8);
   const char *action =
-      saving            ? (cancelBackup ? "Cancelling..." : "Cancel backup")
-      : waiting         ? "Waiting for one tablet"
-      : state == READY  ? "Check tablet"
-      : state == REVIEW ? (oldcrc == selected()->crc ? "Reinstall firmware"
-                                                     : "Install firmware")
-      : state == CHECK  ? "Checking tablet"
-      : state == WRITE  ? "Installing firmware"
-                        : "Close";
+      saving   ? (cancelBackup ? "Cancelling..." : "Cancel backup")
+      : waiting
+          ? (linkMode == 2 ? "Normal mode required"
+                                              : "Waiting for one tablet")
+      : state == READY
+          ? (restoreSelected ? "Restore backup" : "Check tablet")
+      : state == REVIEW
+          ? (restoreSelected
+                 ? "Restore backup"
+                 : (oldcrc == selected()->crc ? "Reinstall firmware"
+                                              : "Install firmware"))
+      : state == CHECK
+          ? (restoreSelected ? "Checking backup" : "Checking tablet")
+      : state == WRITE
+          ? (restoreSelected ? "Restoring backup" : "Installing firmware")
+          : "Close";
   int arrow = !off && (state == READY || state == REVIEW);
   int width = glyphs(action, 20, 700)->w;
   int x = 680 - (width + (arrow ? 32 : 0)) / 2;
@@ -283,10 +353,13 @@ static void draw(void) {
     line(end - 6, 534, end, 540, 2, INK);
     line(end - 6, 546, end, 540, 2, INK);
   }
-  if (state == READY)
+  if (state == READY) {
     label(456, 575, 16, 700, tint(LAV, FG, hot[HELP]),
           help ? "Back to instructions" : "WinUSB setup");
-  else if (!busy())
+    const char *link = restoreSelected ? "Choose firmware" : "Restore backup...";
+    int lw = glyphs(link, 16, 700)->w;
+    label(904 - lw, 575, 16, 700, tint(LAV, FG, hot[RESTORE_LINK]), link);
+  } else if (!busy())
     label(810, 575, 16, 700, tint(LAV, FG, hot[COPY]),
           copied ? "Copied" : "Copy log");
 }

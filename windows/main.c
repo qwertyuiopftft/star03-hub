@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <shlobj.h>
+#include <commdlg.h>
 #include <setupapi.h>
 #include <hidsdi.h>
 #include <hidpi.h>
@@ -9,89 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define VENDOR_ID 0x28BD
-#define PID_RUNTIME 0x0907
-#define PID_DFU 0x1227
-#define REPORT_BYTES 64
-
-typedef struct {
-  wchar_t path[MAX_PATH];
-  USHORT vid, pid;
-  USHORT input_len, output_len, feature_len;
-  USAGE usage_page, usage;
-} HidInfo;
-static HANDLE open_path(const wchar_t *path, DWORD access, DWORD flags) {
-  return CreateFileW(path, access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-                     OPEN_EXISTING, flags, NULL);
-}
-
-static BOOL read_caps(HANDLE h, HidInfo *info) {
-  PHIDP_PREPARSED_DATA pp = NULL;
-  if (!HidD_GetPreparsedData(h, &pp))
-    return FALSE;
-  HIDP_CAPS caps;
-  NTSTATUS st = HidP_GetCaps(pp, &caps);
-  HidD_FreePreparsedData(pp);
-  if (st != HIDP_STATUS_SUCCESS)
-    return FALSE;
-  info->input_len = caps.InputReportByteLength;
-  info->output_len = caps.OutputReportByteLength;
-  info->feature_len = caps.FeatureReportByteLength;
-  info->usage_page = caps.UsagePage;
-  info->usage = caps.Usage;
-  return TRUE;
-}
-
-static int enumerate(HidInfo *out, int max) {
-  GUID guid;
-  HidD_GetHidGuid(&guid);
-  HDEVINFO set = SetupDiGetClassDevsW(&guid, NULL, NULL,
-                                      DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
-  if (set == INVALID_HANDLE_VALUE)
-    return -1;
-  int count = 0;
-  for (DWORD i = 0; count < max; i++) {
-    SP_DEVICE_INTERFACE_DATA did = {0};
-    did.cbSize = sizeof(did);
-    if (!SetupDiEnumDeviceInterfaces(set, NULL, &guid, i, &did)) {
-      if (GetLastError() == ERROR_NO_MORE_ITEMS)
-        break;
-      continue;
-    }
-    DWORD needed = 0;
-    SetupDiGetDeviceInterfaceDetailW(set, &did, NULL, 0, &needed, NULL);
-    if (needed < sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_W))
-      continue;
-    SP_DEVICE_INTERFACE_DETAIL_DATA_W *detail =
-        (SP_DEVICE_INTERFACE_DETAIL_DATA_W *)malloc(needed);
-    if (!detail)
-      break;
-    detail->cbSize = sizeof(*detail);
-    if (!SetupDiGetDeviceInterfaceDetailW(set, &did, detail, needed, NULL,
-                                          NULL)) {
-      free(detail);
-      continue;
-    }
-    HANDLE h = open_path(detail->DevicePath, 0, 0);
-    if (h != INVALID_HANDLE_VALUE) {
-      HIDD_ATTRIBUTES attrs = {0};
-      attrs.Size = sizeof(attrs);
-      HidInfo info = {0};
-      if (HidD_GetAttributes(h, &attrs) && attrs.VendorID == VENDOR_ID &&
-          (attrs.ProductID == PID_RUNTIME || attrs.ProductID == PID_DFU) &&
-          read_caps(h, &info)) {
-        wcsncpy(info.path, detail->DevicePath, MAX_PATH - 1);
-        info.vid = attrs.VendorID;
-        info.pid = attrs.ProductID;
-        out[count++] = info;
-      }
-      CloseHandle(h);
-    }
-    free(detail);
-  }
-  SetupDiDestroyDeviceInfoList(set);
-  return count;
-}
+#include "hid.h"
 #include <objbase.h>
 #include <winusb.h>
 #define TARGET L"USB\\VID_28BD&PID_1227&MI_00\\"
@@ -237,11 +156,7 @@ static int runtime(DWORD *entryError) {
     if (h == INVALID_HANDLE_VALUE)
       return -1;
     wchar_t version[128] = {0};
-    const wchar_t *required = L"UG901_BPU1006_V11";
-    size_t len = wcslen(required);
-    if (!HidD_GetIndexedString(h, 4, version, 254) ||
-        wcsncmp(version, required, len) ||
-        (version[len] && version[len] != L' ' && version[len] != L'(')) {
+    if (!read_board(h,version)) {
       boardMismatch = 1;
       CloseHandle(h);
       return -1;
@@ -318,13 +233,23 @@ static int state = READY, slot = 0, pct = 0, oldcrc = -1, hover = -1,
 static double shown;
 static int backupState, backupProgress = -1;
 static volatile LONG cancelBackup;
+static int restoreSelected;
+static Image restoreImage;
+static char restoreName[260];
+static const Image *selected(void) {
+  return restoreSelected ? &restoreImage : &profiles[slot];
+}
+static void clear_restore(void) {
+  restoreSelected = 0;
+  restoreImage = (Image){0};
+  restoreName[0] = 0;
+}
 enum { ROW_TOP = 130, ROW_HEIGHT = 86 };
 static const char *desc[] = {"Four XY samples, no smoothing",
                              "Fast raw XY with pressure"};
 _Static_assert(NIMAGES == sizeof desc / sizeof desc[0],
                "Unexpected firmware list");
 static const char *errorText;
-static const Image *selected(void) { return &profiles[slot]; }
 #include "ui.inc"
 static void release_device(void) {
   if (usb) {
@@ -379,15 +304,130 @@ static int reopen_checked(int wasRuntime) {
   return !wasRuntime && single_tablet() && wait_dfu(0);
 }
 #include "backup_flow.h"
+#include "restore.h"
+static int restore_load_file(const WCHAR *path, Image *out, char *name,
+                             size_t cap, char *err, size_t errcap) {
+  HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (file == INVALID_HANDLE_VALUE) {
+    snprintf(err, errcap, "Cannot open backup file.");
+    return 0;
+  }
+  LARGE_INTEGER size;
+  if (!GetFileSizeEx(file, &size) || size.QuadPart < 0) {
+    CloseHandle(file);
+    snprintf(err, errcap, "Cannot read backup file.");
+    return 0;
+  }
+  if (!size.QuadPart) {
+    CloseHandle(file);
+    return restore_fail(RESTORE_EMPTY, 0, 0, err, errcap);
+  }
+  if ((uint64_t)size.QuadPart > RESTORE_MAX_HEX) {
+    CloseHandle(file);
+    return restore_fail(RESTORE_BIG, 0, 0, err, errcap);
+  }
+  size_t len = (size_t)size.QuadPart;
+  char *text = malloc(len + 1);
+  if (!text) {
+    CloseHandle(file);
+    snprintf(err, errcap, "Not enough memory to read backup file.");
+    return 0;
+  }
+  size_t got = 0;
+  int ok = 1;
+  while (got < len) {
+    DWORD want = len - got > 0x100000u ? 0x100000u : (DWORD)(len - got), n = 0;
+    if (!ReadFile(file, text + got, want, &n, NULL) || !n) {
+      ok = 0;
+      break;
+    }
+    got += n;
+  }
+  CloseHandle(file);
+  if (!ok || got != len) {
+    free(text);
+    snprintf(err, errcap, "Could not read backup file.");
+    return 0;
+  }
+  text[len] = 0;
+  const WCHAR *base = path;
+  for (const WCHAR *p = path; *p; p++)
+    if (*p == L'/' || *p == L'\\')
+      base = p + 1;
+  int need = WideCharToMultiByte(CP_ACP, 0, base, -1, NULL, 0, NULL, NULL);
+  char *converted = need > 0 ? malloc((size_t)need) : NULL;
+  if (!converted ||
+      !WideCharToMultiByte(CP_ACP, 0, base, -1, converted, need, NULL, NULL))
+    snprintf(name, cap, "backup.hex");
+  else
+    snprintf(name, cap, "%s", converted);
+  free(converted);
+  int valid = parse_backup_hex(text, len, name, out, err, errcap);
+  free(text);
+  if (valid)
+    out->name = name;
+  return valid;
+}
+static void pick_restore(void) {
+  WCHAR path[MAX_PATH] = {0};
+  OPENFILENAMEW ofn = {0};
+  ofn.lStructSize = sizeof ofn;
+  ofn.hwndOwner = win;
+  ofn.lpstrFilter =
+      L"Intel HEX backups (*.hex)\0*.hex\0All files (*.*)\0*.*\0";
+  ofn.lpstrFile = path;
+  ofn.nMaxFile = (DWORD)(sizeof path / sizeof path[0]);
+  WCHAR folder[MAX_PATH] = {0};
+  if (SUCCEEDED(SHGetFolderPathW(NULL,CSIDL_PERSONAL,NULL,0,folder)) &&
+      wcslen(folder) < MAX_PATH-20) {
+    wcscat(folder,L"\\Star03 Backups");
+    if (GetFileAttributesW(folder) != INVALID_FILE_ATTRIBUTES)
+      ofn.lpstrInitialDir = folder;
+  }
+  ofn.lpstrTitle = L"Choose HEX backup";
+  ofn.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST |
+              OFN_HIDEREADONLY | OFN_NOCHANGEDIR;
+  if (!GetOpenFileNameW(&ofn)) {
+    if (CommDlgExtendedError())
+      MessageBoxA(win, "Could not open the file dialog.", "Backup rejected",
+                  MB_OK | MB_ICONWARNING);
+    return;
+  }
+  clear_restore();
+  char err[256] = {0};
+  if (!restore_load_file(path, &restoreImage, restoreName, sizeof restoreName,
+                         err, sizeof err)) {
+    clear_restore();
+    if (!err[0])
+      snprintf(err, sizeof err, "Backup validation failed.");
+    char message[512];
+    snprintf(message, sizeof message, "%s\n\nNo erase sent.", err);
+    report("Backup rejected: %s No erase sent.\n", err);
+    MessageBoxA(win, message, "Backup rejected", MB_OK | MB_ICONWARNING);
+    repaint();
+    return;
+  }
+  restoreImage.name = restoreName;
+  restoreSelected = 1;
+  report("Backup validated: %s (CRC %04X).\n", restoreName, restoreImage.crc);
+  repaint();
+}
 static DWORD WINAPI worker(void *arg) {
   const Image *img = selected();
   int result = ERR;
   if (!arg) {
+    boardMismatch = 0;
     destructive = 0;
     commandNumber = 0;
     usbError[0] = 0;
-    report("Star03 Hub x64 / USB 2 / %s %04X\n", img->name, img->crc);
-    errorText = "Image validation failed. No erase sent.";
+    if (restoreSelected)
+      report("Star03 Hub x64 / USB 2 / restore %s %04X\n", restoreName,
+             img->crc);
+    else
+      report("Star03 Hub x64 / USB 2 / %s %04X\n", img->name, img->crc);
+    errorText = restoreSelected ? "Backup validation failed. No erase sent."
+                                : "Image validation failed. No erase sent.";
     if (!plan_image(img))
       goto end;
     errorText = "Connect one tablet and close its driver.";
@@ -395,6 +435,10 @@ static DWORD WINAPI worker(void *arg) {
       goto end;
     DWORD entryError = 0;
     int wasRuntime = runtime(&entryError);
+    if (wasRuntime == 0) {
+      errorText = "Connect the tablet in normal mode first.";
+      goto end;
+    }
     if (wasRuntime < 0 || !wait_dfu(entryError))
       goto end;
     PostMessage(win, WM_APP + 3, 1, 0);
@@ -408,7 +452,7 @@ static DWORD WINAPI worker(void *arg) {
     if (oldcrc < 0)
       goto end;
     report("Device CRC %04X. No erase sent.\n", oldcrc);
-    errorText = "Cannot read backup. No erase sent.";
+    errorText = "Cannot back up current firmware. No erase sent.";
     readingBackup = 1;
     backupState = backup_current(wasRuntime);
     readingBackup = 0;
@@ -476,10 +520,17 @@ static int hit(int x, int y) {
     return ACTION;
   if (busy())
     return -1;
+  if (state == READY && y >= 570 && y < 604 && x >= 700 && x <= 912)
+    return RESTORE_LINK;
   if (state != READY && y >= 570 && y < 604 && x >= 790 && x <= 912)
     return COPY;
-  if (x >= 456 && x <= 904 && y >= 515 && y <= 566)
-    return state != READY || linkMode == 1 || linkMode == 2 ? ACTION : -1;
+  if (x >= 456 && x <= 904 && y >= 515 && y <= 566) {
+    if (state != READY)
+      return ACTION;
+    if (restoreSelected)
+      return linkMode == 1 ? ACTION : -1;
+    return linkMode == 1 ? ACTION : -1;
+  }
   if (state != READY)
     return -1;
   if (x >= 340 && x < 385 && y >= 26 && y < 70)
@@ -488,7 +539,7 @@ static int hit(int x, int y) {
     return HELP;
   if (over_pad(x, y))
     return PAD;
-  if (x >= 456 && x < 904 && y >= ROW_TOP &&
+  if (!restoreSelected && x >= 456 && x < 904 && y >= ROW_TOP &&
       y < ROW_TOP + (int)NIMAGES * ROW_HEIGHT &&
       (y - ROW_TOP) % ROW_HEIGHT < 76)
     return (y - ROW_TOP) / ROW_HEIGHT;
@@ -510,6 +561,14 @@ static void click(int h) {
   }
   if (state == WRITE || state == CHECK || h < 0)
     return;
+  if (h == RESTORE_LINK) {
+    if (restoreSelected)
+      clear_restore();
+    else
+      pick_restore();
+    repaint();
+    return;
+  }
   if (h == REPLAY) {
     restart_ink();
     return;
@@ -540,7 +599,7 @@ static void click(int h) {
     return;
   }
   if (h == ACTION) {
-    if (state == READY && linkMode != 1 && linkMode != 2) {
+    if (state == READY && linkMode != 1) {
       refresh_usb();
       return;
     }
@@ -549,13 +608,23 @@ static void click(int h) {
       return;
     }
     int write = state == REVIEW;
-    if (write &&
-        MessageBoxA(win,
-                    "Replace the current firmware? Keep USB connected and the "
-                    "pen away.",
-                    "Confirm firmware installation",
-                    MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) != IDYES)
-      return;
+    if (write) {
+      char confirm[512];
+      if (restoreSelected)
+        snprintf(confirm, sizeof confirm,
+                 "Erase the tablet and restore this backup?\n\n%s\nCRC "
+                 "0x%04X\n\nKeep USB connected and the pen away.",
+                 restoreName, selected()->crc);
+      else
+        snprintf(confirm, sizeof confirm,
+                 "Replace the current firmware? Keep USB connected and the "
+                 "pen away.");
+      if (MessageBoxA(win, confirm,
+                      restoreSelected ? "Confirm backup restore"
+                                      : "Confirm firmware installation",
+                      MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) != IDYES)
+        return;
+    }
     copied = 0;
     checkStep = 0;
     points = 0;
@@ -570,6 +639,7 @@ static void click(int h) {
       state = ERR;
     }
   } else if (state == READY && (unsigned)h < NIMAGES) {
+    clear_restore();
     slot = h;
     restart_ink();
   }

@@ -1,11 +1,17 @@
 {
-  "version": "0.5.5",
+  "version": "0.5.6",
   "date": "2026-12-17",
   "url": "",
   "repo": "https://github.com/qwertyuiopftft/star03-hub",
   "notes": {
-    "en": ["Save the current firmware as a local HEX file before installing a Hub profile."],
-    "ru": ["Перед первой установкой Hub текущая прошивка сохраняется в локальный HEX-файл."],
-    "zh": ["首次安装 Hub 固件前会将当前固件备份为本地 HEX 文件。"]
+    "en": [
+      "Restore a HEX backup, copy D265 faster and check the firmware ID before installation."
+    ],
+    "ru": [
+      "Возврат прошивки из HEX, быстрое копирование D265 и проверка ревизии перед установкой."
+    ],
+    "zh": [
+      "支持从 HEX 备份恢复、快速备份 D265 并在安装前检查固件编号。"
+    ]
   }
 }

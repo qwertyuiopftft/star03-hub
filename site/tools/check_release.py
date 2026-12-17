@@ -30,6 +30,15 @@ def main() -> int:
         errors.append(f"site/version.json is {site_version}, tag is {version}")
     if app_version != version:
         errors.append(f"site/app.js APP_VERSION is {app_version}, tag is {version}")
+    manifest = json.loads((ROOT / "site/firmware/manifest.json").read_text())
+    if manifest["version"] != version:
+        errors.append("firmware catalog has a different version")
+    html = (ROOT / "site/index.html").read_text()
+    if set(re.findall(r">v(\d+\.\d+\.\d+)<", html)) != {version}:
+        errors.append("site version labels differ from the release")
+    for binary in ("Star03-Check.exe", "Star03-Hub-x64.exe"):
+        if not (ROOT / "site/downloads" / binary).is_file() or f"downloads/{binary}" not in html:
+            errors.append(f"missing download or link for {binary}")
     if errors:
         for error in errors:
             print(f"release: {error}", file=sys.stderr)

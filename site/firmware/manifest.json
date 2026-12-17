@@ -5,13 +5,13 @@
     "vendor_id": 10429,
     "runtime_pid": 2311,
     "dfu_pid": 4647,
-    "firmware_prefix": "UG901_BPU1006"
+    "firmware_prefix": "UG901_BPU1006_V11"
   },
   "profiles": [
     {
       "key": "g6n4",
-      "title": "g6n4 / 4 XY samples · raw",
-      "desc": "4 XY samples · raw",
+      "title": "g6n4 / 4 XY samples \u00b7 raw",
+      "desc": "4 XY samples \u00b7 raw",
       "file": "g6n4.b64",
       "crc": 19372,
       "crc_hex": "0x4BAC",
@@ -20,8 +20,8 @@
     },
     {
       "key": "g6speed",
-      "title": "g6speed / Fast XY · raw + pressure",
-      "desc": "Experimental. No temporal smoothing. Jitter varies by position.",
+      "title": "g6speed / Fast XY \u00b7 raw + pressure",
+      "desc": "Fast XY with pressure. No temporal smoothing.",
       "file": "g6speed.b64",
       "crc": 58534,
       "crc_hex": "0xE4A6",
@@ -29,5 +29,5 @@
       "stream_bytes": 134419
     }
   ],
-  "version": "0.5.5"
+  "version": "0.5.6"
 }

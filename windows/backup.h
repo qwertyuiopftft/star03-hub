@@ -1,3 +1,5 @@
+#ifndef STAR03_BACKUP_H
+#define STAR03_BACKUP_H
 // The IC-901 exposes CRC-16/XMODEM. At exactly two bytes the mapping is
 // bijective. Keep the dump bounded to the application, never the bootloader.
 static uint16_t wordByCrc[65536];
@@ -39,6 +41,19 @@ static int hub_image(int crc) {
   }
   return 1;
 }
+static int matches_revision(const uint8_t *app) {
+  const char id[] = "UG901_BPU1006_V11";
+  for (unsigned at = 0; at + 2*sizeof id <= SIZE; at++) {
+    if (app[at] != 2*sizeof id || app[at+1] != 3)
+      continue;
+    unsigned j = 0;
+    while (j < sizeof id-1 && app[at+2+j*2] == id[j] && !app[at+3+j*2])
+      j++;
+    if (j == sizeof id-1)
+      return 1;
+  }
+  return 0;
+}
 static unsigned hex_record(char *dst, unsigned address, unsigned type,
                            const uint8_t *src, unsigned len) {
   static const char digits[] = "0123456789ABCDEF";
@@ -69,3 +84,5 @@ static unsigned app_hex(const uint8_t *data, char *hex) {
   }
   return n + hex_record(hex + n, 0, 1, NULL, 0);
 }
+
+#endif
